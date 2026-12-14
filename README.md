@@ -4,7 +4,7 @@
 
 ![A sends 1 unit directly to B and 0.2 through relay R in the next cycle.](figures/relay.png)
 
-For 64 nodes and 127 equal slots, the proposed deterministic guarantee is **65.79%** of every demand. The research draft also gives a separate asymptotic 70% bound. Independent review is pending.
+For 64 nodes and 127 equal slots, the proposed deterministic guarantee is **65.79%** of every demand. The research draft also gives a separate asymptotic 70.225% bound. Independent review is pending.
 
 This is an offline planner for an ideal switch that can change its one-to-one connections every slot. It produces a set of permutations, exact route allocations, and a transmission calendar. The software is standard-library Python 3.10+ and reads only local files unless replay downloads are explicitly requested. It does not log in to a switch or change any live network.
 
@@ -24,7 +24,7 @@ To change the slot budget, use e.g. `python3 -I plan.py examples/shift64.json --
 
 An input is a square JSON array of nonnegative integers. Entry i,j is the traffic volume from node i to node j in common units. Use at least two nodes and positive total traffic. Diagonal requests consume switch capacity. Set those entries to zero if local traffic stays local. For n nodes, choose a degree d greater than n. The default is 2n−1 equal-duration slots per cycle. Each endpoint can send on one connection and receive on one connection in a slot.
 
-Let T be the busiest input or output volume. For a rate r, each pair carries r·d·input[i][j]/T slot units per cycle. A rate of one fully serves this normalized matrix. Other ports may be idle. The planner compares an exact direct-only optimum with the constructive two-hop guarantees in the paper, a generalized de Bruijn option, and a greedy attempt to use spare fractions of slots. A direct plan wins ties. The optimizer does not promise the best possible two-hop rate. The asymptotic 70% probabilistic argument is a theorem in the draft and is not the finite planner.
+Let T be the busiest input or output volume. For a rate r, each pair carries r·d·input[i][j]/T slot units per cycle. A rate of one fully serves this normalized matrix. Other ports may be idle. The planner compares an exact direct-only optimum with the constructive two-hop guarantees in the paper, a generalized de Bruijn option, and a greedy attempt to use spare fractions of slots. A direct plan wins ties. The optimizer does not promise the best possible two-hop rate. The asymptotic 70.225% probabilistic argument is a theorem in the draft and is not the finite planner.
 
 ## Output
 
@@ -33,6 +33,28 @@ Let T be the busiest input or output volume. For a rate r, each pair carries r·
 - `rate` is an exact fraction and `best_direct` is the instance-specific optimum using only direct slots. The checker independently proves that optimum with a ceiling test at the stated rate and immediately above it. It also counts both legs of every relay route and checks every capacity. Optional candidate scores are diagnostic.
 - In a calendar each transmission is [sender, receiver, phase, original source, final destination, amount]. The phases are direct, stage for current-batch first hops, and forward for the previous batch's second hops. A relay can double-buffer using the sizes in `relay_double_buffer` divided by `units`, in slot volumes. Empty cells can idle. The dispatch simulator verifies two batches through a fill, steady and drain cycle. It detects same-cycle use of unavailable relay traffic.
 - For the uniform option, extra fixed reserves are searched on the same topology. For each line and reserve s, the upper rate is the minimum over subsets of positive entries of (ns/2 + sum of capacities minus s per selected entry) divided by total selected normalized demand and d. A minimizing subset can be taken as a prefix sorted by (capacity−s)/demand, since only positive spill terms constrain the bound. Use `--no-polish` to skip that search.
+
+## Balanced traffic
+
+At **64 nodes**, median service rose from **68.72% direct** to **91.50% with relaying** on ten synthetic matrices. The finer packing search accounts for 1.5 percentage points of that comparison. These experiments assume known traffic and ideal slots. They do not establish an advantage over other two-hop planners or on hardware.
+
+| Nodes | Best direct | Theorem 1 | Tuned reserve | Original planner | Updated planner |
+|---:|---:|---:|---:|---:|---:|
+| 16 | 66.56% | 63.09% | 71.98% | 87.50% | **90.50%** |
+| 32 | 67.67% | 64.90% | 73.81% | 90.00% | **91.50%** |
+| 64 | 68.72% | 65.79% | 74.93% | 90.00% | **91.50%** |
+
+Each row reports medians over ten dense matrices with equal input and output loads. Full service would consume every slot before allowing any extra hops. This makes the test more demanding than the historical replays below. Theorem 1 gives a worst-case floor. The planner also tunes that construction and compares it with other feasible schedules.
+
+The finer search improved **26 of 30** balanced cases. In sample 8 at 64 nodes, greedy packing failed at 90% and 91% but succeeded at 92%. The planner now tries every whole percentage from 100 down to 75 while it can improve the current result. Use `--coarse` to trade fewer attempts for the original search. We selected the finer search after inspecting the original results.
+
+[All 63 synthetic results](benchmarks/results.csv) include 30 perturbed matrices and three uniform cases. In the CSV, `chosen` and `rate` describe the original planner, and `finer_search` gives the new default. Both schedules pass the integer checker and the two-batch simulator. Reproduce from the repository root with Python 3.12.
+
+~~~sh
+python3 -I benchmarks/checks.py .
+python3 -I benchmarks/audit.py . > reproduced.csv
+cmp benchmarks/results.csv reproduced.csv
+~~~
 
 ## Traffic replay results
 

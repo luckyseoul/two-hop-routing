@@ -390,7 +390,7 @@ def realize(w,d,T,choice,base):
                 best_direct=str(base/d),method=method,parameter=str(param))
 
 
-def solve(w,d=None,polish=True):
+def solve(w,d=None,polish=True,coarse=False):
     if type(w)!=list or len(w)<2: raise ValueError("at least two nodes")
     n=len(w)
     if any(type(r)!=list or len(r)!=n or any(type(v)!=int or v<0 for v in r)
@@ -408,7 +408,8 @@ def solve(w,d=None,polish=True):
     best=max(choices,key=lambda e:e[0])
     if best[0]<d:
         # Bounded effort. The proven candidates remain available if this fails.
-        for level in ([100,99,98,95,90,85,80,75] if n<=32 else [100,95,90]):
+        levels = [100,99,98,95,90,85,80,75] if n<=32 else [100,95,90]
+        for level in (levels if coarse else range(100,74,-1)):
             if level*d<=100*best[0]: break
             trial=pack(w,d,T,level)
             if trial is not None:
@@ -426,8 +427,9 @@ if __name__=='__main__':
     ap.add_argument('--degree',type=int,help='slot count (default 2n-1)')
     ap.add_argument('--no-polish',action='store_true',help='skip extra reserve search')
     ap.add_argument('--summary',action='store_true',help='omit allocation and route arrays')
+    ap.add_argument('--coarse',action='store_true',help='use the original shorter list of packing attempts')
     args=ap.parse_args()
-    with open(args.input,encoding="utf8") as f: plan=solve(json.load(f),args.degree,not args.no_polish)
+    with open(args.input,encoding="utf8") as f: plan=solve(json.load(f),args.degree,not args.no_polish,args.coarse)
     if args.summary:
         plan={k:plan[k] for k in ['degree','method','rate','best_direct','candidates']}
     print(json.dumps(plan,separators=(',',':')))
