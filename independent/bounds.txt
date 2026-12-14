@@ -1,0 +1,26 @@
+n=   3 d=   5 oblivious= 60.00% thm1= 64.00% first= 45.00% second= 64.00%
+n=   8 d=  15 oblivious= 53.33% thm1= 59.30% first= 59.30% second= 56.00%
+n=  16 d=  31 oblivious= 51.61% thm1= 63.09% first= 63.09% second= 53.07%
+n=  32 d=  63 oblivious= 50.79% thm1= 64.90% first= 64.90% second= 51.55%
+n=  64 d= 127 oblivious= 50.39% thm1= 65.79% first= 65.79% second= 50.78%
+n= 128 d= 255 oblivious= 50.20% thm1= 66.23% first= 66.23% second= 50.39%
+strict improvement over n/(2n-1) checked for 2<=n<=5000; second-minus-oblivious identity exact
+first bound <= 5/8 for n in [3, 4, 5]...13 ; >5/8 for all 14<=n<=100000: True
+d/dn of first bound has numerator (2*x - 3)*(10*x - 19); limit 2/3
+n=64: smallest d with first bound >= 2/3 is 132; value 4225/6336 = 0.666824
+uniform-reserve identities (1+a)b=(d-2)^2/(d+n-4), ab+s=ns/2, and the square identity: OK
+second construction: e+ns<1 and tight-row spare 2s: OK for 3<=n<200
+n=2: at theta=1-1/(2d) the extremal matrix sits exactly on both thresholds (d-1 and 1/2): OK
+1/(4a)+delta = 536517/2809000 = 0.1909992880; 1-gamma = 0.1909993000; holds: True
+exact fraction check 1/(4a)+delta == 536517/2809000: True
+tangent at 0.43: slope=-8077/80000000 (-0.0001009625), intercept=763433037/4000000000 (0.19085825925)
+f(0.6)+delta = 0.183223
+a q^2 <= (2-q)(a-1) at q=0.6: True
+f' on [0.6,1/a] endpoints: -0.3062, -0.4660 (f' convex, so negative throughout)
+g'' at 1/a = -1.3090 < 0
+slack (b=n-2-4w, t=ab): 7*n/10000000 + 59*w/250 - 7/5000000
+t-ab for b=n-1-w, t=0.70225d: 2809*w/2000 + 2809/4000
+slack (b=n-1-w, t=0.70225d): 7*n/10000000 - 5*w - 11067507/5000000
+0.0000007n >= 2.2135014+5w (natural log) holds from n = 3729405350503848 = 3.7294e+15; paper states n >= 3.73e15: True
+overlap lemma on 400x400 grid, several integer parts: min[E min(Cp,Cq) - (gamma - 2 min(rp,rq))] = 1.413e-06 at p,q,l=('0', '71/200', '0', '0')
+reserve properties C>=0, range<=1, E C=1-r, 0<=direct<=ay: OK on grid

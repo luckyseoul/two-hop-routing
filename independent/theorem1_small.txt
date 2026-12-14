@@ -1,0 +1,12 @@
+n=3 d=4: bound 0.55000  min two-hop optimum over samples 0.92593
+n=3 d=5: bound 0.64000  min two-hop optimum over samples 0.89189
+n=3 d=6: bound 0.70000  min two-hop optimum over samples 0.88889
+n=3 d=7: bound 0.74286  min two-hop optimum over samples 0.93750
+n=4 d=5: bound 0.45714  min two-hop optimum over samples 0.90000
+n=4 d=6: bound 0.54762  min two-hop optimum over samples 0.96000
+n=4 d=7: bound 0.61224  min two-hop optimum over samples 0.92481
+n=4 d=8: bound 0.66071  min two-hop optimum over samples 0.93304
+n=2 d=3: guarantee 0.833333  min over grid 0.833333 at a=1/5
+n=2 d=4: guarantee 0.875000  min over grid 0.875912 at a=17/120
+n=2 d=5: guarantee 0.900000  min over grid 0.900000 at a=1/3
+n=2 d=7: guarantee 0.928571  min over grid 0.928733 at a=203/240

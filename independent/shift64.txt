@@ -1,0 +1,4 @@
+rate 20/21: schedule arcs feasible: True; max load/cap = 1.000000
+P(t*) = 31772352/4027 ; 2Nt*-Nd = 31772352/4027 ; equal: True
+ceiling u/d = 3968/4027  (paper: 3968/4027) ; certified fraction = 20135/20832 = 96.6542%
+LP: best two-hop rate on this topology = 0.954171 (schedule uses 0.952381)

@@ -47,13 +47,13 @@ A switch can realize $d$ equal-duration permutations in a cycle. Given the traff
 
 More precisely, let $M$ be a nonnegative $n\times n$ matrix with all line sums one, where a line is a row or column. Choose a nonnegative integer matrix $G$ with all line sums $d$. Entry $G_{ij}$ gives arc capacity from $i$ to $j$ in slot units. For throughput $\theta$ we route $t M$ with $t=d\theta$. Flow is divisible. Self-demands require a nonempty path. All results allow parallel arcs and loops. Partial traffic matrices can be padded to equal margins, then the dummy traffic discarded.
 
-\panel{\lead{Theorem 1.}\enspace For $n\ge3$ and any integer $d>n$ we can construct in polynomial time, for rational demands, a schedule, stored with repetition counts, satisfying
+\panel{\lead{Theorem 1.}\enspace For $n\ge3$ and any integer $d>n$ we can construct deterministically in polynomial time, for rational demands, a schedule, stored with repetition counts, satisfying
 \[
  \boxed{\displaystyle
  \theta\ \ge\ \frac1d\max\left\{\frac{(d-2)^2}{d+n-4},\
  d-n+1+\frac{n-2}{2n-1}\right\}.}
 \]
-For $n=2$ the guarantee is $1-1/(2d)$. When $d=2n-1$, we also have $\theta\ge70.225\%$ for all sufficiently large $n$ by the construction on pages 4--5.}
+For $n=2$ the guarantee is $1-1/(2d)$. When $d=2n-1$, we also have $\theta\ge70.225\%$ for all $n\ge3.73\times10^{15}$ by the randomized construction on pages 4--5, which runs in expected polynomial time.}
 
 \minor{What the deterministic bound buys}
 \begin{center}
@@ -126,7 +126,7 @@ Each arc appears at most once as a first leg and once as a second leg. A first l
 Set $t=d-1/2$. By symmetry write $x,y$ for the diagonal and off-diagonal entries of $tM$, respectively. Assign $k=\fl{d-y}$ loops per vertex and $d-k$ cross arcs in each direction. Cross traffic fits directly. Send excess loop traffic around the two-edge cycle. Each direction needs $y+2(x-k)_+\le d-k$, since $2x+y=2d-1-y\le d+k$. For $d\ge2$ this is sharp (see [1, Prop.~1] for $d=3$). Give each diagonal entry weight $1/(2d-1)$. Above this rate each cross demand exceeds $d-1$, forcing all slots to cross. Both self-demands then exceed $1/2$ and each must traverse both directions, exceeding capacity. \fin
 \hd{random}{A 70.225 percent guarantee for large fabrics}
 \begingroup\small
-Use the overlap rule of [1, \S3] with a reserve that allows more direct traffic when a cell rounds down. Set $d=2n-1$ and $w=\sqrt{2n\log(2n)}$. This reduces the need for relays on the affected lines. To use the saving, the overlap test compares each request against its own source and destination loads.
+Use the relay split of [1, \S3.1], which sends overflow via $h$ in proportion to the smaller spare capacity of the two legs, with a reserve that allows more direct traffic when a cell rounds down. Set $d=2n-1$ and $w=\sqrt{2n\ln(2n)}$. This reduces the need for relays on the affected lines. To use the saving, the overlap test compares each request against its own source and destination loads.
 
 \minor{Independent rounding}
 
@@ -198,7 +198,7 @@ With $b=n-2-4w$, $t=ab$, the displayed condition has slack $0.0000007(n-2)+0.236
 0.0000007n\ge 2.2135014+5w.
 \]
 
-This holds eventually since $w/n\to0$. This last sufficient condition is very conservative. The improvement is theoretical. Our experiments use the deterministic planner.\fin
+With natural logarithms it holds for all $n\ge3.73\times10^{15}$, since the difference of the two sides increases with $n$. Every event used above can be checked once the cells are rounded, and a failed draw is repeated, so the expected number of draws is below two. This last sufficient condition is very conservative. The improvement is theoretical. Our experiments use the deterministic planner.\fin
 
 \minor{From an integer matrix to a switch cycle}
 The $d$-regular bipartite multigraph of $G$ decomposes into $d$ perfect matchings by repeated application of Hall's theorem. Subtract each matching with its minimum edge multiplicity, recording the count. Each subtraction removes a nonzero cell, so at most $n^2$ runs suffice. Expanding the runs takes time proportional to the explicit output. In steady state send the first legs for the current batch and the second legs for the preceding batch, along with the direct transmissions. Each arc can be filled in slot order since the certificate bounds its total assigned traffic. A relay receiving $V$ slot units per batch can use two banks of size $V$. The uniform construction gives $V=\sum_{ij}\sigma_{ij}/n\le ns/2$ before collapsing redundant loops.
@@ -275,8 +275,8 @@ Steady-state rates exclude guard time, link setup and serialization overhead. If
 \refitem{4}{W. Hoeffding, Probability inequalities for sums of bounded random variables, \emph{JASA} \textbf{58} (1963), 13--30. \doi{10.1080/01621459.1963.10500830}}
 \refitem{5}{D.-Z. Du, F. K. Hwang, Generalized de Bruijn digraphs, \emph{Networks} \textbf{18} (1988), 27--38. \doi{10.1002/net.3230180105}}
 \refitem{6}{Cornell Netlab, \href{https://github.com/cornell-netlab/yates/blob/926bd89e75d884253c41fbe99c9b5eaf7ad3065b/data/demands/actual/abilene.txt}{YATES Abilene traffic}, revision 926bd89.}
-\refitem{7}{S. Uhlig, \href{https://github.com/iamtcs/GSASN/tree/b831f7b67ad1a8b3bbb8462f4b25925bdddd1f41/geant/traffic-matrices}{G\'EANT intradomain traffic matrices}, GSASN mirror, revision b831f7b. Input hashes and protocol in \texttt{replay.py}.}
-\refitem{8}{N. Perry, \emph{The complexity of demand-aware throughput}, companion research draft (2026), \S2. \href{https://github.com/luckyseoul/throughput-complexity}{Code and verification tests}.}
+\refitem{7}{S. Uhlig, B. Quoitin, J. Lepropre and S. Balon, Providing public intradomain traffic matrices to the research community, \emph{ACM CCR} \textbf{36} (2006), 83--86. \doi{10.1145/1111322.1111341}. \href{https://github.com/iamtcs/GSASN/tree/b831f7b67ad1a8b3bbb8462f4b25925bdddd1f41/geant/traffic-matrices}{GSASN mirror} b831f7b; hashes in \texttt{replay.py}.}
+\refitem{8}{N. Perry, \emph{The complexity of demand-aware throughput}, companion draft (2026), \S2. \href{https://github.com/luckyseoul/throughput-complexity}{Code and tests}.}
 }
 \disclose
 \end{document}

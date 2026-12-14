@@ -4,7 +4,7 @@
 
 ![A sends 1 unit directly to B and 0.2 through relay R in the next cycle.](figures/relay.png)
 
-For 64 nodes and 127 equal slots, the proposed deterministic guarantee is **65.79%** of every demand. The research draft also gives a separate asymptotic 70.225% bound. Independent review is pending.
+For 64 nodes and 127 equal slots, the proposed deterministic guarantee is **65.79%** of every demand. The research draft also gives a separate randomized 70.225% bound, valid from about 3.73 × 10¹⁵ nodes. Independent review is pending.
 
 This is an offline planner for an ideal switch that can change its one-to-one connections every slot. It produces a set of permutations, exact route allocations, and a transmission calendar. The default mode uses standard-library Python 3.10+ and reads only local files unless replay downloads are explicitly requested. It does not log in to a switch or change any live network.
 
@@ -82,7 +82,7 @@ With 64 nodes, the optional optimizer raised median service from **91.50% to 95.
 | 32 | 67.67% | 64.90% | 83.97% | 91.50% | **95.58%** |
 | 64 | 68.72% | 65.79% | 84.02% | 91.50% | **95.71%** |
 
-Each row reports medians over ten dense matrices with equal input and output loads. Full service would consume every slot before allowing any extra hops. This makes the test more demanding than the historical replays below. Theorem 1 gives a worst-case floor. The planner also tunes that construction and compares it with other feasible schedules.
+Each row reports medians over ten dense matrices with equal input and output loads. The paper's stress table on page 6 shows a different third column, the tuned uniform construction (71.98%, 73.81% and 74.93%), from [benchmarks/README.md](benchmarks/README.md). Full service would consume every slot before allowing any extra hops. This makes the test more demanding than the historical replays below. Theorem 1 gives a worst-case floor. The planner also tunes that construction and compares it with other feasible schedules.
 
 The finer search improved **26 of 30** balanced cases. In sample 8 at 64 nodes, greedy packing failed at 90% and 91% but succeeded at 92%. The planner now tries every whole percentage from 100 down to 75 while it can improve the current result. Use `--coarse` to trade fewer attempts for the original search. We selected the finer search after inspecting the original results.
 
