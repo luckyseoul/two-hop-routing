@@ -2,6 +2,8 @@
 
 [Read the paper](paper/two-hop.pdf) · [Replay results](replay.csv) · [Test results](test-results.txt)
 
+![A sends 1 unit directly to B and 0.2 through relay R in the next cycle.](figures/relay.png)
+
 For 64 nodes and 127 equal slots, the proposed deterministic guarantee is **65.79%** of every demand. The research draft also gives a separate asymptotic 70% bound. Independent review is pending.
 
 This is an offline planner for an ideal switch that can change its one-to-one connections every slot. It produces a set of permutations, exact route allocations, and a transmission calendar. The software is standard-library Python 3.10+ and reads only local files unless replay downloads are explicitly requested. It does not log in to a switch or change any live network.
@@ -32,7 +34,13 @@ Let T be the busiest input or output volume. For a rate r, each pair carries r·
 - In a calendar each transmission is [sender, receiver, phase, original source, final destination, amount]. The phases are direct, stage for current-batch first hops, and forward for the previous batch's second hops. A relay can double-buffer using the sizes in `relay_double_buffer` divided by `units`, in slot volumes. Empty cells can idle. The dispatch simulator verifies two batches through a fill, steady and drain cycle. It detects same-cycle use of unavailable relay traffic.
 - For the uniform option, extra fixed reserves are searched on the same topology. For each line and reserve s, the upper rate is the minimum over subsets of positive entries of (ns/2 + sum of capacities minus s per selected entry) divided by total selected normalized demand and d. A minimizing subset can be taken as a prefix sorted by (capacity−s)/demand, since only positive spill terms constrain the bound. Use `--no-polish` to skip that search.
 
-## Reproduce the two replay sets
+## Traffic replay results
+
+![Mean service increased from 79.68% to 100% on Abilene and from 66.00% to 100% on GÉANT in offline replays.](figures/replay.png)
+
+[Regenerate both figures](figures/draw.py) with `python3 figures/draw.py` and Matplotlib.
+
+### Reproduce the two replay sets
 
 ~~~sh
 python3 -I replay.py cache --download --save certificates --csv rerun.csv
