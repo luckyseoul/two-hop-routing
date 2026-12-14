@@ -1,2 +1,57 @@
-# two-hop-routing
-Demand-aware routing on reconfigurable switches. Includes the research paper, Python planner, exact verifier and traffic replays.
+# Two-hop routing on reconfigurable switches
+
+[Read the paper](paper/two-hop.pdf) · [Replay results](replay.csv) · [Test results](test-results.txt)
+
+For 64 nodes and 127 equal slots, the proposed deterministic guarantee is **65.79%** of every demand. The research draft also gives a separate asymptotic 70% bound. Independent review is pending.
+
+This is an offline planner for an ideal switch that can change its one-to-one connections every slot. It produces a set of permutations, exact route allocations, and a transmission calendar. The software is standard-library Python 3.10+ and reads only local files unless replay downloads are explicitly requested. It does not log in to a switch or change any live network.
+
+## Try it
+
+From this directory run the following commands.
+
+~~~sh
+python3 -I plan.py examples/shift8.json > plan.json
+python3 -I check.py examples/shift8.json plan.json
+python3 -I dispatch.py examples/shift8.json plan.json calendar.json
+python3 -I plan.py examples/shift64.json --summary
+python3 -I tests.py
+~~~
+
+To change the slot budget, use e.g. `python3 -I plan.py examples/shift64.json --degree 132 > plan64.json`. Check the result with the same input and check.py. A summary omits the allocation details needed by the checker.
+
+An input is a square JSON array of nonnegative integers. Entry i,j is the traffic volume from node i to node j in common units. Use at least two nodes and positive total traffic. Diagonal requests consume switch capacity. Set those entries to zero if local traffic stays local. For n nodes, choose a degree d greater than n. The default is 2n−1 equal-duration slots per cycle. Each endpoint can send on one connection and receive on one connection in a slot.
+
+Let T be the busiest input or output volume. For a rate r, each pair carries r·d·input[i][j]/T slot units per cycle. A rate of one fully serves this normalized matrix. Other ports may be idle. The planner compares an exact direct-only optimum with the constructive two-hop guarantees in the paper, a generalized de Bruijn option, and a greedy attempt to use spare fractions of slots. A direct plan wins ties. The optimizer does not promise the best possible two-hop rate. The asymptotic 70% probabilistic argument is a theorem in the draft and is not the finite planner.
+
+## Output
+
+- `slots[t][i]` gives the zero-based destination of input i in slot t. The counts must equal the matrix `capacity`.
+- `units` is the exact denominator for one slot of service. `direct[i][j]` and the amounts in `routes` are integers in these subunits. Each route is [source, relay, destination, amount]. Each pair receives `multiplier` times its input volume, in subunits. These are rational weights. A unit need not correspond to a physical packet.
+- `rate` is an exact fraction and `best_direct` is the instance-specific optimum using only direct slots. The checker independently proves that optimum with a ceiling test at the stated rate and immediately above it. It also counts both legs of every relay route and checks every capacity. Optional candidate scores are diagnostic.
+- In a calendar each transmission is [sender, receiver, phase, original source, final destination, amount]. The phases are direct, stage for current-batch first hops, and forward for the previous batch's second hops. A relay can double-buffer using the sizes in `relay_double_buffer` divided by `units`, in slot volumes. Empty cells can idle. The dispatch simulator verifies two batches through a fill, steady and drain cycle. It detects same-cycle use of unavailable relay traffic.
+- For the uniform option, extra fixed reserves are searched on the same topology. For each line and reserve s, the upper rate is the minimum over subsets of positive entries of (ns/2 + sum of capacities minus s per selected entry) divided by total selected normalized demand and d. A minimizing subset can be taken as a prefix sorted by (capacity−s)/demand, since only positive spill terms constrain the bound. Use `--no-polish` to skip that search.
+
+## Reproduce the two replay sets
+
+~~~sh
+python3 -I replay.py cache --download --save certificates --csv rerun.csv
+python3 -I check.py certificates/Abilene-1.json certificates/Abilene-1-plan.json
+~~~
+
+The download flag fetches the specific original YATES and GÉANT files from GitHub at the commits listed in the paper. All Git blob digests are verified before processing. Raw external data is not bundled. Prepopulate the cache from those commits to work offline, preserving basenames and byte content, and omit the download flag. The reference table in replay.csv is included. The replay script verifies every plan, creates a calendar, and checks all deliveries. It preserves the diagonal and rounds to the nearest bit/s with ties to even. Snapshot IDs are one-based line numbers for Abilene and HH-MM on 2005-01-01 for GÉANT. The historical demands are applied to a hypothetical reconfigurable fabric. Each matrix is observed in advance, with a separate plan and repeated unchanged. The test does not use either original physical topology.
+
+| Workload | Cases | Best direct, mean | Plan, mean | Mean volume sent via relays |
+|---|---:|---:|---:|---:|
+| YATES Abilene, 12 nodes | 36 | 79.68% | 100% | 1.92% |
+| GÉANT, 23 nodes | 12 | 66.00% | 100% | 2.04% |
+
+The packing rule was adjusted on Abilene to defer diagonal tails so they cannot strand capacity on self-loops. It was unchanged for GÉANT. The 64-node synthetic ring example assigns 63/64 of each row to its successor and divides the rest among the other 62 remote nodes. The exact direct optimum is 4160/8001. The planner achieves 20/21 using the generalized de Bruijn option. The synthetic examples exercise different code paths and show that full service is not universal.
+
+## Evidence and limitations
+
+The 13,898 verified candidate certificates come from 2,589 input and slot-budget cases, including all nonzero binary three-node matrices at three budgets, every nonzero two-node matrix with entries 0 through 3 at two budgets, skewed loads, random loads and large integers. The tests reject nine deliberate corruptions. These finite checks do not prove a worst-case theorem.
+
+The model assumes divisible traffic, a known stable matrix, lossless buffers, full-duplex endpoints, arbitrary permutations and equal usable slot durations. Reconfiguration overhead, prediction error, latency, packet quantization and reordering are outside the guarantee. The explicit uniform route output can grow cubically. Evaluate on your own demand matrix, check relay memory, and account for the slot duty cycle before considering a deployment. There is no hardware benchmark here.
+
+The included paper and proofs are research drafts, prepared with AI assistance. Independent review is pending. The predecessor is Bentert, Avin and Schmid, [PODC 2026](https://doi.org/10.1145/3796701.3815941), [full paper](https://arxiv.org/abs/2605.04699). The source builds with two runs of `pdflatex two-hop.tex` in the paper directory on TeX Live with Latin Modern and TikZ.

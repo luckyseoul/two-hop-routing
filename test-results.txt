@@ -1,0 +1,2 @@
+PASS 13898 candidate certificates {'direct': 2589, 'digits': 2589, 'two': 510, 'pack': 1973, 'matching': 2079, 'uniform': 4158}
+PASS rejected nine deliberately corrupted plans

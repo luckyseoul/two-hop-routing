@@ -1,0 +1,225 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{graphicx}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,geometry,fancyhdr,tikz,booktabs}
+\geometry{left=.9in,right=.9in,top=.94in,bottom=.9in,headheight=20pt}
+\definecolor{ink}{HTML}{10354B}
+\definecolor{teal}{HTML}{006B65}
+\definecolor{rust}{HTML}{B0451C}
+\definecolor{wash}{HTML}{E7F5F2}
+\definecolor{grayblue}{HTML}{4A6577}
+\definecolor{gridline}{HTML}{BBCECD}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\hypersetup{pdftitle={Two-hop routing on reconfigurable switches},pdfauthor={Nicholas Perry}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}\textbf{Network optimization}\quad Optical switching}
+\fancyhead[R]{\small\sffamily\color{grayblue}Research draft\quad 13 December 2026}
+\fancyfoot[L]{\small\sffamily\color{grayblue}Nicholas Perry}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.7pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\newcommand{\hd}[2]{\newpage\pdfbookmark[0]{#2}{#1}{\LARGE\sffamily\bfseries\color{ink}#2\par}\smallskip}
+\newcommand{\lead}[1]{\textbf{\color{teal}#1}}
+\newcommand{\minor}[1]{\par\smallskip{\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\panel}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\textsf{#1}}}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\fin}{\hfill\(\square\)}
+\newcommand{\refitem}[2]{\par\hangindent=1.7em\noindent\makebox[1.7em][l]{[#1]}#2}
+\newcommand{\disclose}{\par\smallskip{\footnotesize\sffamily\color{grayblue}Prepared with AI assistance in the research, writing and code. Independent review is pending.}}
+\renewcommand{\arraystretch}{1.1}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\pdfbookmark[0]{Results}{results}
+{\fontsize{21}{24}\selectfont\sffamily\bfseries\color{ink}Two-hop routing on reconfigurable switches\par}
+\smallskip
+Nicholas Perry \quad \href{https://orcid.org/0009-0006-4412-4445}{\small ORCID 0009-0006-4412-4445}
+\hfill{\small Independent researcher, Council Bluffs, Iowa}
+\par\smallskip
+\lead{Abstract.} We give a deterministic construction for the demand-aware throughput problem of Bentert, Avin and Schmid. It improves on the best demand-oblivious worst-case guarantee at every order $n\ge2$ and tends to $2/3$. Independent rounding with an adaptive reserve raises the guarantee to $7/10$ for all sufficiently large orders. Every route has at most two hops. An implementation also tries to pack fractional demand into spare capacity and emits verifiable switching schedules.
+
+\minor{The question}
+A switch can realize $d$ equal-duration permutations in a cycle. Given the traffic matrix before choosing those permutations, what common fraction of every request can we carry? In the model of [1], with $d=2n-1$, the best fixed topology guarantees $n/(2n-1)$ [2]. The demand-aware construction in [1, Thm.~5] guarantees $5/8-\varepsilon$ for sufficiently large $n$. Section 6 asks for an improved construction that also works at finite sizes.
+
+More precisely, let $M$ be a nonnegative $n\times n$ matrix with all line sums one, where a line is a row or column. Choose a nonnegative integer matrix $G$ with all line sums $d$. Entry $G_{ij}$ gives arc capacity from $i$ to $j$ in slot units. For throughput $\theta$ we route $t M$ with $t=d\theta$. Flow is divisible. Self-demands require a nonempty path. All results allow parallel arcs and loops. Partial traffic matrices can be padded to equal margins, then the dummy traffic discarded.
+
+\panel{\lead{Theorem 1.}\enspace For $n\ge3$ and any integer $d>n$ we can construct in polynomial time, for rational demands, a schedule, stored with repetition counts, satisfying
+\[
+ \boxed{\displaystyle
+ \theta\ \ge\ \frac1d\max\left\{\frac{(d-2)^2}{d+n-4},\
+ d-n+1+\frac{n-2}{2n-1}\right\}.}
+\]
+For $n=2$ the guarantee is $1-1/(2d)$. When $d=2n-1$, we also have $\theta\ge7/10$ for all sufficiently large $n$ by the probabilistic construction on page 4.}
+
+\minor{What the deterministic bound buys}
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Nodes $n$ & 3 & 8 & 16 & 32 & 64 & 128\\
+\midrule
+Slots $2n-1$ & 5 & 15 & 31 & 63 & 127 & 255\\
+Fixed topology [2] & 60.00\% & 53.33\% & 51.61\% & 50.79\% & 50.39\% & 50.20\%\\
+\textbf{Theorem 1} & \textbf{64.00\%} & \textbf{59.30\%} & \textbf{63.09\%} & \textbf{64.90\%} & \textbf{65.79\%} & \textbf{66.23\%}\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $d=2n-1$ the second bound exceeds $n/d$ by $(n-2)/d^2$ for $n\ge3$. The first tends to $2/3$ and already exceeds $5/8$ at $n=16$. At $n=64$, increasing the cycle to $d=132$ guarantees at least $2/3$. The absolute optimum in the two-hop model, the optimum allowing longer paths and the complexity conjecture of [1] remain outside our results. The estimates concern sustained rates under fixed demand.
+
+\hd{reserve}{A uniform reserve and two-way rounding}
+\lead{Construction.} Let $b=d-n$, $s=2(n-2)/(d+n-4)$, $u=1-s$ and $a=s^2/(4u)$. Take $Y=bM$. Round every entry $y$ of $Y$ up or down to an integer $R_{ij}$, preserving all line sums. Require also that in each line, ordered by decreasing fractional part, every prefix of $Y-R$ has absolute sum less than one. We give the algorithm below.
+
+Set $G_{ij}=1+R_{ij}$. Reserve $s$ units on every ordered pair for relaying. Of the demand $X=(1+a)Y$ send $\min(X_{ij},R_{ij}+u)$ directly. Denote the rest by $\sigma_{ij}$. The key is that a choice of rounding can control the \emph{volume} of this remainder on both axes.
+
+\minor{The pointwise bound}
+With $f=y-\fl y$, write $g(0)=0$ and $g(f)=(1-u/f)_+$ for $f>0$. For either rounding $r$ of $y$,
+\[
+ \boxed{\qquad ((1+a)y-r-u)_+\ \le\ ay+g(f)(y-r).\qquad} \tag{1}
+\]
+For a downward rounding the left side is $(ay+f-u)_+$ and $f g(f)=(f-u)_+$. For an upward rounding the unreduced expression $ay-(1-f)-u$ is bounded by the right side since $g\le1$. That right side is nonnegative because $y\ge f$ and, for $f>u$,
+\[
+ a f^2-(1-f)(f-u)
+   =\frac{((1+u)f-2u)^2}{4u}\ge0 .
+\]
+When $f\le u$ we simply have $g=0$.
+
+\minor{From line sums to paths}
+The weights $g(f)$ in a sorted line decrease from at most $s$ to at least zero. If $P_j$ are the prefix sums of $y-r$, then $P_n=0$ and summation by parts gives
+\[
+ \sum_j g_j(y_j-r_j)=\sum_{j<n}(g_j-g_{j+1})P_j\le s.
+\]
+Thus every row and column of $\sigma$ sums to at most $ab+s=ns/2$. Divide each $\sigma_{ij}$ equally among all $n$ relays $h$ using $i\to h\to j$. The two contributions on $v\to w$ sum to
+\[
+ \frac{\sum_j\sigma_{vj}+\sum_i\sigma_{iw}}{n}\le s.
+\]
+An unnecessary loop can be removed while keeping one arc for any self-demand. The routed amount is $(1+a)b=(d-2)^2/(d+n-4)$.
+
+\minor{Computing the rounding}
+This is two-way rounding [3] with one order concatenating the sorted rows, the other the sorted columns. For a direct implementation concatenate intervals of lengths $f$ separately on each line. Cut at every integer. Connect each row unit interval to the cells it overlaps, and those cells to the analogous column unit intervals. Use capacity one on all arcs and split each cell into two vertices connected by a unit arc. Overlap lengths give a fractional flow saturating every unit interval. Integral max flow therefore selects each cell at most once. Round selected cells up. A prefix with fractional sum $z$ covers $\fl z$ whole intervals and meets at most $\cl z$, which proves the required property. \fin
+
+\hd{small}{A strict gain at every network size}
+The previous bound is strongest at large $n$. A second construction gives strict separation from $n/(2n-1)$ even for the smallest networks in the original degree regime. The idea is to remove at most one unit of capacity per line, leaving any shortfalls on disjoint source--destination pairs.
+
+\minor{Choosing the cells}
+Take $n\ge3$, $s=1/(2n-1)$, $e=(n-2)s$, $k=d-n+1$ and $X=(k+e)M$. Let
+\[
+ Z_{ij}=\fl{X_{ij}+s},\qquad H_{ij}=X_{ij}-Z_{ij}.
+\]
+All line sums of $Z$ are at most $k$ because $e+ns<1$. Call a line tight if its sum is $k$. Start with $Z+1$ in each cell. Each tight line has one slot too many. On a tight line $\sum H=e$, and $H_{ij}\ge-s$. Hence at most one entry has $H_{ij}>e$, since two such entries would give sum greater than $2e-(n-2)s=e$. Call a cell eligible if $H_{ij}\le e$.
+
+Transpose if necessary so the number $r$ of tight rows is at least the number $c$ of tight columns. We seek a matching of eligible cells, one per tight row, covering all tight columns. If $r=n$ then $c=n$ by equality of the totals. For $r\ge2$ match the tight columns into the tight rows first. Any single column has at least $r-1$ neighbors and any two together see every tight row. Hall's condition follows. If $r<n$, assign unused columns to the remaining rows greedily, since at least two choices remain before each assignment and at most one is forbidden. The cases $r=0$ and $r=1,c=0$ are immediate.
+
+If $r=c=1$, use the intersection if eligible. Otherwise on each of the two lines the remaining entries of $H$ have negative sum. Delete one unit at a negative entry on each line. This special case creates no shortfall. In every other case delete a unit on each matched cell. Fill any remaining degree deficits by pairing unused input and output slots.
+
+\minor{Why the repair fits}
+Send as much as possible directly. Each unmet amount is at most $e$ and occurs at a deleted cell. Split it equally among $n-2$ distinct intermediates avoiding both endpoints. Each path uses at most $s$. Neither leg is a deleted cell by the matching property. A nondeleted cell has spare capacity at least $s$ since $H_{ij}<1-s$. In a tight row it has at least
+\[
+ 1-e-(n-1)s=2s.
+\]
+Each arc appears at most once as a first leg and once as a second leg. A first leg always starts in a tight row, so a collision fits. Transposing back reverses paths and preserves capacity. This gives the second bound.
+
+\minor{Two nodes}
+Set $t=d-1/2$. By symmetry write $x,y$ for the diagonal and off-diagonal entries of $tM$, respectively. Assign $k=\fl{d-y}$ loops per vertex and $d-k$ cross arcs in each direction. Cross traffic fits directly. Send excess loop traffic around the two-edge cycle. Each direction needs $y+2(x-k)_+\le d-k$, since $2x+y=2d-1-y\le d+k$. This finishes the deterministic claims. \fin
+\hd{random}{A seven-tenths guarantee for large fabrics}
+This proof uses the two-leg overlap rule of [1, \S3]. We change the distribution of the spare capacity on each pair. In particular, a cell rounded up can contribute more than one unit to relaying. The resulting estimate is asymptotic. It is separate from the deterministic planner.
+
+\minor{Independent rounding with an adaptive reserve}
+Set $d=2n-1$, $t=0.7d$, $w=\sqrt{2n\log(2n)}$ and $b=n-1-w>0$. Round each $y=bM_{ij}=\ell+p$, with $\ell=\fl y$, independently to $R=\ell+1$ with probability $p$ and $\ell$ otherwise. Start with $G_{ij}=1+R$. Put $v=(1+\ell-1.4y)_+$ and define the reserve $C=C_{ij}$ by
+\[
+ C=\begin{cases}
+ 1+v &\text{on rounding up},\\
+ 1-pv/(1-p)&\text{otherwise}.
+ \end{cases}
+\]
+Hence $\E C=1$. Since $v\le (1-1.4p)_+\le1-p$, the downward case sends $\ell+pv/(1-p)\le y$ directly. The upward case sends $1+\ell-v\le1.4y$. In both cases $0\le G_{ij}-C\le tM_{ij}$. The overflow $\sigma_{ij}=tM_{ij}-G_{ij}+C$ has mean $(t-b)M_{ij}$. Each of $R,C,\sigma_{ij}$ ranges over an interval of length at most one, since the upward change in $C$ is $v/(1-p)$.
+
+\minor{Overlap of two independent reserves}
+For two such cells $C_p,C_q$ we have
+\[
+ \boxed{\quad \E\min(C_p,C_q)\ge 0.8008.\quad} \tag{2}
+\]
+Indeed, $1-\E\min(C_p,C_q)=\E(C_p-C_q)_+$. This last expectation is nondecreasing in either spread $v$, since conditional on the other cell the positive part is convex and the mean is fixed. It is convex in the spread and minimized at zero by Jensen. Use the upper spreads $v_p=(1-1.4p)_+$, $v_q=(1-1.4q)_+$ and order $p\le q$. Write $A_p=pv_p/(1-p)$ and similarly for $q$.
+
+If $A_p\ge A_q$, only the high outcome of $C_p$ can give positive difference, with expectation $p v_p\le 5/28$. Otherwise $q<5/7$, and expansion of the four outcomes gives
+\[
+ q[(1-p)v_q+p v_p]=q[1-1.4(q-pq+p^2)]
+ \le q-1.4q^2+0.35q^3 .
+\]
+The cubic is concave on $[0,5/7]$. Its tangent at $17/40$ has negative slope and intercept $127449/640000<0.1992$. This proves (2).
+
+\minor{Simultaneous bounds}
+For $i,j$ set $Z_{ij}=\sum_{h\notin\{i,j\}}\min(C_{ih},C_{hj})$. These summands are independent for fixed $i,j$ and each has range of length at most one. Omitting the endpoints prevents shared random cells. Hoeffding's inequality [4] and a union bound give, simultaneously with positive probability,
+\[
+ \sum_{\rm line} R\le b+w,\qquad
+ \sum_{\rm line}\sigma\le t-b+w,\qquad
+ Z_{ij}\ge0.8008(n-2)-w.
+\]
+Each of at most $4n+n^2$ failure probabilities is bounded by $\exp(-2w^2/n)=(2n)^{-4}$.
+
+\hd{routing}{Routing the overflow and checking a plan}
+Pad the realized $G$ to degree $d$, possible since $n+b+w=d$. For sufficiently large $n$,
+\[
+ Z_{\min}=\min_{i,j} Z_{ij}\ge 2(t-b+w)
+ \qquad\text{as soon as}\qquad 0.0008 n\ge 2.2016+5w .
+\]
+Send $\sigma_{ij}\min(C_{ih},C_{hj})/Z_{ij}$ through each eligible relay $h$. For arc $v\to w'$ the first and second legs together contribute at most
+\[
+ \frac{C_{vw'}}{Z_{\min}}\left(\sum_j\sigma_{vj}+
+ \sum_i\sigma_{iw'}\right)\le C_{vw'} .
+\]
+This proves the $7/10$ assertion. The displayed sufficient condition holds for $n\ge2\cdot10^9$ by substitution and monotonicity after dividing by $n$. This is an asymptotic guarantee. For a less abrupt estimate, repeat the argument with $b=n-2-4w>0$, $t=1.4b$. Then $2(t-b+w)=0.8(n-2)-1.2w$, which fits. We use the deterministic bound at practical sizes. \fin
+
+\minor{From an integer matrix to a switch cycle}
+The $d$-regular bipartite multigraph of $G$ decomposes into $d$ perfect matchings by repeated application of Hall's theorem. Subtract each matching with its minimum edge multiplicity, recording the count. Each subtraction removes a nonzero cell, so at most $n^2$ runs suffice. Expanding the runs takes time proportional to the explicit output. In steady state send the first legs for the current batch and the second legs for the preceding batch, along with the direct transmissions. Each arc can be filled in slot order since the certificate bounds its total assigned traffic. A relay receiving $V$ slot units per batch can use two banks of size $V$. The uniform construction gives $V=\sum_{ij}\sigma_{ij}/n\le ns/2$ before collapsing redundant loops.
+
+\minor{A practical planner}
+The companion program accepts integer traffic $W$ normalized by the maximum line sum $T$. It checks multiple alternatives. All use at most two hops. For a direct-only plan, the exact maximum rate is the largest $\theta$ satisfying
+\[
+ \max_{\rm lines}\sum_{\rm line}\cl{d\theta W_{ij}/T}\ \le d .
+\]
+Necessity follows per cell and sufficiency by padding. The checker verifies this inequality at the reported optimum and failure immediately above it. For the uniform construction, the planner also tries other reserve values on the same topology, checking the residual line sums.
+
+A further candidate uses a generalized de Bruijn digraph [5]. Let $k=\cl{\sqrt n}$. On vertices numbered from zero, add $i\to(ki+a)\bmod n$ for $0\le a<k$. Every vertex has $k$ inputs and outputs. For pair $i,j$ use the two base-$k$ digits of $(j-k^2i)\bmod n$ in order. At most $k$ destinations use an arc as a first leg from its tail, and at most $k$ sources can use it as a second leg to its head. This allows up to $1/(2k)$ per pair. Buy direct capacity for the excess with the other $d-k$ slots, using the same ceiling test.
+
+\panel{\lead{Packing fractional remainders.}\enspace The planner also tries a full load. It first assigns whole slots, then rounds up the largest fractional demands with spare ports, deferring diagonal fractions. It sends leftover fractions through relays with spare capacity, prioritizing pairs with the fewest free endpoints. This heuristic can fail. The planner retains the best feasible alternative, including the proven construction and the optimal direct plan.}
+
+\hd{replay}{What the traffic replays show}
+\lead{Protocol.} We replayed all 36 matrices in the YATES Abilene example [6] and twelve consecutive G\'EANT matrices [7] from 00:30 through 03:15 on 1 January 2005. We retained diagonal entries, rounded rates to the nearest bit per second, normalized each matrix by its largest line sum, and treated each snapshot as fixed and known in advance. Each was given its own reconfigurable switch cycle of $2n-1$ equal slots. We used Abilene to tune the treatment of diagonal fractions before testing G\'EANT.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Workload & Nodes & Slots & Best direct & Planner & Relayed share\\
+\midrule
+Abilene & 12 & 23 & 79.68\% & \textbf{100\%} & 1.92\%\\
+G\'EANT & 23 & 45 & 66.00\% & \textbf{100\%} & 2.04\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\color{grayblue}Entries are means of per-snapshot fractions. Relayed share counts each two-hop request volume once and divides by total requested volume. All 48 plans reached the upper bound imposed by the busiest port.}
+
+\minor{Why a small relay share can matter}
+Direct-only traffic requires a whole slot on a pair even for a small positive remainder. Two-hop paths can fit those remainders into unused parts of existing slots. The packing heuristic alone achieved full load in these replays. The universal theorem supplies a fallback for other inputs. Each certificate was checked independently of the optimizer with integer arithmetic. A second pass simulated two batches through three cycles, checking every transmission, relay inventory and final delivery.
+
+\minor{Limits of the comparison}
+These are historical backbone demands replayed on a hypothetical switch. The test does not establish gains on the original networks or on hardware. A rate of one means full service of the normalized requests, even when most ports are lightly loaded. The benchmark uses the optimal single-hop plan under the same equal-slot cap. Variable-length schedules or more slots can change the comparison.
+
+Steady-state rates exclude guard time, link setup and serialization overhead. If a useful slot lasts $l$ and every change takes $g$, multiply by $l/(l+g)$ for that timing model. Relay traffic can incur an extra cycle of delay. A deployment must address packet granularity, reordering, buffer limits and demand changes.
+
+\minor{References and reproducibility}
+{\small
+\refitem{1}{M. Bentert, C. Avin and S. Schmid, A separation between optimal demand-oblivious and demand-aware network throughput, \emph{PODC} (2026), 360--370. \doi{10.1145/3796701.3815941}. Numbering follows the \href{https://arxiv.org/pdf/2605.04699v1}{full version}, \S\S3, 6.}
+\refitem{2}{I. Keslassy, C.-S. Chang, N. McKeown and D.-S. Lee, Optimal load-balancing, \emph{IEEE INFOCOM} (2005), 1712--1722. \doi{10.1109/INFCOM.2005.1498452}}
+\refitem{3}{D. E. Knuth, Two-way rounding, \emph{SIAM J. Discrete Math.} \textbf{8} (1995), 281--290. \doi{10.1137/S0895480194264757}}
+\refitem{4}{W. Hoeffding, Probability inequalities for sums of bounded random variables, \emph{JASA} \textbf{58} (1963), 13--30. \doi{10.1080/01621459.1963.10500830}}
+\refitem{5}{D.-Z. Du, F. K. Hwang, Generalized de Bruijn digraphs, \emph{Networks} \textbf{18} (1988), 27--38. \doi{10.1002/net.3230180105}}
+\refitem{6}{Cornell Netlab, \href{https://github.com/cornell-netlab/yates/blob/926bd89e75d884253c41fbe99c9b5eaf7ad3065b/data/demands/actual/abilene.txt}{YATES Abilene traffic}, revision 926bd89.}
+\refitem{7}{S. Uhlig, \href{https://github.com/iamtcs/GSASN/tree/b831f7b67ad1a8b3bbb8462f4b25925bdddd1f41/geant/traffic-matrices}{G\'EANT intradomain traffic matrices}, GSASN mirror, revision b831f7b. Input hashes and the exact replay protocol are in \texttt{replay.py}.}
+}
+\disclose
+\end{document}
