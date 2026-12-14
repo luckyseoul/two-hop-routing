@@ -1,0 +1,142 @@
+kind,n,sample,rate,method,optimization
+balanced,16,0,29454260305464543/31000000000000682,rounded,all_paths
+balanced,16,1,14737801528242070/15500000000000031,rounded,all_paths
+balanced,16,2,4216448973733248/4428571428571433,rounded,all_paths
+balanced,16,3,1181385927030633/1240000000000000,rounded,all_paths
+balanced,16,4,2673853988111300/2818181818181821,rounded,all_paths
+balanced,16,5,29564209393639020/31000000000000093,rounded,all_paths
+balanced,16,6,949946040161725/1000000000000001,rounded,all_paths
+balanced,16,7,29436736322376099/31000000000000093,rounded,all_paths
+balanced,16,8,29596307774204947/31000000000000000,rounded,all_paths
+balanced,16,9,7391337795214643/7750000000000000,rounded,all_paths
+balanced,32,0,89441902490209/93750000000000,rounded,all_paths
+balanced,32,1,60271588849998574/63000000000012663,rounded,all_paths
+balanced,32,2,1714887862519433/1800000000000000,rounded,all_paths
+balanced,32,3,20073503681706113/21000000000001869,rounded,all_paths
+balanced,32,4,60244875079252844/63000000000010017,rounded,all_paths
+balanced,32,5,6689783143993777/7000000000005810,rounded,all_paths
+balanced,32,6,30238039657372021/31500000000000000,rounded,all_paths
+balanced,32,7,8605626480552476/9000000000012915,rounded,all_paths
+balanced,32,8,3758056879228231/3937500000000000,rounded,all_paths
+balanced,32,9,10033117555414580/10500000000006867,rounded,all_paths
+balanced,64,0,40503536503563632/42333333334498135,rounded,scaled
+balanced,64,1,99800845934352/104269293933055,rounded,scaled
+balanced,64,2,121388608513060848/127000000005843143,rounded,scaled
+balanced,64,3,15196673899049745/15875000000971169,rounded,scaled
+balanced,64,4,121524211263542823/127000000006776466,rounded,scaled
+balanced,64,5,121560169214340805/127000000007219188,rounded,scaled
+balanced,64,6,30358529752865130/31750000002088007,rounded,scaled
+balanced,64,7,30442351767710368/31750000002287143,rounded,scaled
+balanced,64,8,121590543362393748/127000000004257675,rounded,scaled
+balanced,64,9,8682424984170785/9071428572161942,rounded,scaled
+fresh,16,0,29696225910061328/31000000000000031,rounded,all_paths
+fresh,16,1,29655719319048951/31000000000000310,rounded,all_paths
+fresh,16,2,14830180418264953/15500000000005425,rounded,all_paths
+fresh,16,3,7407547920621989/7750000000000310,rounded,all_paths
+fresh,16,4,378961157248900/397435897435903,rounded,all_paths
+fresh,32,0,402801991407737/420000000000000,rounded,all_paths
+fresh,32,1,15104579999000461/15750000000000000,rounded,all_paths
+fresh,32,2,1342059207679473/1400000000000000,rounded,all_paths
+fresh,32,3,3352436241215853/3500000000000000,rounded,all_paths
+fresh,32,4,720012114517349/750000000000000,rounded,all_paths
+fresh,64,0,40539563306322435/42333333335094781,rounded,scaled
+fresh,64,1,121884272388652538/127000000007568819,rounded,scaled
+fresh,64,2,121731194408590495/127000000009899142,rounded,scaled
+fresh,64,3,121619310330083644/127000000005224907,rounded,scaled
+fresh,64,4,121797990012170061/127000000005828157,rounded,scaled
+heavy,16,0,2307352121161/2480000000000,rounded,all_paths
+heavy,16,1,22/25,pack,unreachable pair
+heavy,16,2,89/100,pack,unreachable pair
+heavy,16,3,1052241409383940/1148148148148147,rounded,all_paths
+heavy,16,4,9/10,pack,unreachable pair
+heavy,32,0,712129863081653/787500000000000,rounded,all_paths
+heavy,32,1,23/25,pack,all_paths
+heavy,32,2,9/10,pack,all_paths
+heavy,32,3,91/100,pack,all_paths
+heavy,32,4,1914307522259129/2100000000000000,rounded,all_paths
+heavy,64,0,9/10,pack,all_paths
+heavy,64,1,91/100,pack,all_paths
+heavy,64,2,113616094457790295/127000000000014986,rounded,all_paths
+heavy,64,3,9/10,pack,all_paths
+heavy,64,4,91/100,pack,all_paths
+uniform,16,0,97/100,pack,all_paths
+uniform,32,0,31002921129502928/31500000000000189,rounded,all_paths
+uniform,64,0,11454722838137472/11545454545853083,rounded,scaled
+tilted,16,0,371768552187609/387500000000000,rounded,all_paths
+tilted,16,1,14867401710646733/15500000000000000,rounded,all_paths
+tilted,16,2,3711364062528793/3875000000000000,rounded,all_paths
+tilted,16,3,480429786387789/500000000000000,rounded,all_paths
+tilted,16,4,29786422435972839/31000000000000000,rounded,all_paths
+tilted,16,5,15091119009995671/15500000000000000,rounded,all_paths
+tilted,16,6,1857441622131797/1937500000000000,rounded,all_paths
+tilted,16,7,208960722696434/216783216783217,rounded,all_paths
+tilted,16,8,2968791605587319/3100000000000000,rounded,all_paths
+tilted,16,9,29735979332463738/31000000000000031,rounded,all_paths
+tilted,32,0,127067032479479/131250000000000,rounded,all_paths
+tilted,32,1,20369891084386154/21000000000000021,rounded,all_paths
+tilted,32,2,60569420940502391/63000000000000000,rounded,all_paths
+tilted,32,3,15286934926591807/15750000000000000,rounded,all_paths
+tilted,32,4,10212057056549296/10500000000000315,rounded,all_paths
+tilted,32,5,7247965286173/7500000000000,rounded,all_paths
+tilted,32,6,3395730495649981/3500000000000000,rounded,all_paths
+tilted,32,7,633659212417603/656250000000000,rounded,all_paths
+tilted,32,8,6079887017876471/6300000000000000,rounded,all_paths
+tilted,32,9,2170430559958661/2250000000000000,rounded,all_paths
+tilted,64,0,3075407585745453/3175000000000000,rounded,restricted
+tilted,64,1,24547803604039443/25400000000000000,rounded,restricted
+tilted,64,2,61495783134422560/63500000000003683,rounded,restricted
+tilted,64,3,61520108955809527/63500000000000000,rounded,restricted
+tilted,64,4,30729126467390121/31750000000000000,rounded,restricted
+tilted,64,5,7664778426142371/7937500000000000,rounded,restricted
+tilted,64,6,61398053611992963/63500000000000000,rounded,restricted
+tilted,64,7,12271258802429471/12700000000000000,rounded,restricted
+tilted,64,8,61249462389179527/63500000000000000,rounded,restricted
+tilted,64,9,30770299510708987/31750000000000000,rounded,restricted
+Abilene,12,1,1,pack,already full
+Abilene,12,2,1,pack,already full
+Abilene,12,3,1,pack,already full
+Abilene,12,4,1,pack,already full
+Abilene,12,5,1,pack,already full
+Abilene,12,6,1,pack,already full
+Abilene,12,7,1,pack,already full
+Abilene,12,8,1,pack,already full
+Abilene,12,9,1,pack,already full
+Abilene,12,10,1,pack,already full
+Abilene,12,11,1,pack,already full
+Abilene,12,12,1,pack,already full
+Abilene,12,13,1,pack,already full
+Abilene,12,14,1,pack,already full
+Abilene,12,15,1,pack,already full
+Abilene,12,16,1,pack,already full
+Abilene,12,17,1,pack,already full
+Abilene,12,18,1,pack,already full
+Abilene,12,19,1,pack,already full
+Abilene,12,20,1,pack,already full
+Abilene,12,21,1,pack,already full
+Abilene,12,22,1,pack,already full
+Abilene,12,23,1,pack,already full
+Abilene,12,24,1,pack,already full
+Abilene,12,25,1,pack,already full
+Abilene,12,26,1,pack,already full
+Abilene,12,27,1,pack,already full
+Abilene,12,28,1,pack,already full
+Abilene,12,29,1,pack,already full
+Abilene,12,30,1,pack,already full
+Abilene,12,31,1,pack,already full
+Abilene,12,32,1,pack,already full
+Abilene,12,33,1,pack,already full
+Abilene,12,34,1,pack,already full
+Abilene,12,35,1,pack,already full
+Abilene,12,36,1,pack,already full
+GEANT,23,00-30,1,pack,already full
+GEANT,23,00-45,1,pack,already full
+GEANT,23,01-00,1,pack,already full
+GEANT,23,01-15,1,pack,already full
+GEANT,23,01-30,1,pack,already full
+GEANT,23,01-45,1,pack,already full
+GEANT,23,02-00,1,pack,already full
+GEANT,23,02-15,1,pack,already full
+GEANT,23,02-30,1,pack,already full
+GEANT,23,02-45,1,pack,already full
+GEANT,23,03-00,1,pack,already full
+GEANT,23,03-15,1,pack,already full

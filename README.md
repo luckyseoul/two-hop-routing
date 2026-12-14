@@ -6,7 +6,7 @@
 
 For 64 nodes and 127 equal slots, the proposed deterministic guarantee is **65.79%** of every demand. The research draft also gives a separate asymptotic 70.225% bound. Independent review is pending.
 
-This is an offline planner for an ideal switch that can change its one-to-one connections every slot. It produces a set of permutations, exact route allocations, and a transmission calendar. The software is standard-library Python 3.10+ and reads only local files unless replay downloads are explicitly requested. It does not log in to a switch or change any live network.
+This is an offline planner for an ideal switch that can change its one-to-one connections every slot. It produces a set of permutations, exact route allocations, and a transmission calendar. The default mode uses standard-library Python 3.10+ and reads only local files unless replay downloads are explicitly requested. It does not log in to a switch or change any live network.
 
 ## Try it
 
@@ -26,6 +26,23 @@ An input is a square JSON array of nonnegative integers. Entry i,j is the traffi
 
 Let T be the busiest input or output volume. For a rate r, each pair carries r·d·input[i][j]/T slot units per cycle. A rate of one fully serves this normalized matrix. Other ports may be idle. The planner compares an exact direct-only optimum with the constructive two-hop guarantees in the paper, a generalized de Bruijn option, and a greedy attempt to use spare fractions of slots. A direct plan wins ties. The optimizer does not promise the best possible two-hop rate. The asymptotic 70.225% probabilistic argument is a theorem in the draft and is not the finite planner.
 
+## Optional two-hop optimizer
+
+Use Python 3.12 in a virtual environment for the tested dependency versions.
+
+~~~sh
+python3 -m pip install -r requirements-optimize.txt
+python3 -I plan.py examples/balanced16.json --optimize > plan.json
+python3 -I check.py examples/balanced16.json plan.json
+python3 -I dispatch.py examples/balanced16.json plan.json calendar.json
+~~~
+
+The API is `solve(w, optimize=True)`. The default schedule stays in place on ties or at full service. Otherwise the optimizer rounds the padded demand matrix by weighted bipartite matching, then routes the real traffic on that topology. It verifies integer loads and simulates delivery before selecting any improvement. The example rises from 90% to 95.01%.
+
+Check the `optimization` field for the solver path, a skipped attempt or a fallback reason. Missing optional libraries, an unreachable request or failed solver checks leave the default result intact. For 48 or more nodes the solver tries proportional fitting on balanced traffic and limits the relay paths on partial traffic. The full path model can use cubic space and take minutes. The returned schedule is feasible, with no claim of global optimality.
+
+[Validation report](validation/README.md) · [Integrated results](validation/results/hybrid.csv) · [Reproduce the comparison](validation/hybrid.py)
+
 ## Output
 
 - `slots[t][i]` gives the zero-based destination of input i in slot t. The counts must equal the matrix `capacity`.
@@ -36,13 +53,13 @@ Let T be the busiest input or output volume. For a rate r, each pair carries r·
 
 ## Balanced traffic
 
-At **64 nodes**, median service rose from **68.72% direct** to **91.50% with relaying** on ten synthetic matrices. The finer packing search accounts for 1.5 percentage points of that comparison. These experiments assume known traffic and ideal slots. They do not establish an advantage over other two-hop planners or on hardware.
+With 64 nodes, the optional optimizer raised median service from **91.50% to 95.71%** on ten dense balanced inputs. These are offline tests with equal slots and known demands.
 
-| Nodes | Best direct | Theorem 1 | Tuned reserve | Original planner | Updated planner |
+| Nodes | Best direct | Theorem 1 | Fixed mesh with optimized routes | Default | With `--optimize` |
 |---:|---:|---:|---:|---:|---:|
-| 16 | 66.56% | 63.09% | 71.98% | 87.50% | **90.50%** |
-| 32 | 67.67% | 64.90% | 73.81% | 90.00% | **91.50%** |
-| 64 | 68.72% | 65.79% | 74.93% | 90.00% | **91.50%** |
+| 16 | 66.56% | 63.09% | 84.11% | 90.50% | **95.15%** |
+| 32 | 67.67% | 64.90% | 83.97% | 91.50% | **95.58%** |
+| 64 | 68.72% | 65.79% | 84.02% | 91.50% | **95.71%** |
 
 Each row reports medians over ten dense matrices with equal input and output loads. Full service would consume every slot before allowing any extra hops. This makes the test more demanding than the historical replays below. Theorem 1 gives a worst-case floor. The planner also tunes that construction and compares it with other feasible schedules.
 
@@ -75,6 +92,8 @@ The download flag fetches the specific original YATES and GÉANT files from GitH
 |---|---:|---:|---:|---:|
 | YATES Abilene, 12 nodes | 36 | 79.68% | 100% | 1.92% |
 | GÉANT, 23 nodes | 12 | 66.00% | 100% | 2.04% |
+
+The [fixed biased mesh](https://doi.org/10.1109/INFCOM.2005.1498452) also served all 48 snapshots with optimized two-hop routes. Its minimum mean relayed shares were **12.91% on Abilene and 30.20% on GÉANT**, compared with 1.92% and 2.04% for the planner. The optional mode keeps those full-service plans. These comparisons measure relayed volume under the model. Hardware latency, energy savings and reconfiguration costs remain unmeasured.
 
 The packing rule was adjusted on Abilene to defer diagonal tails so they cannot strand capacity on self-loops. It was unchanged for GÉANT. The 64-node synthetic ring example assigns 63/64 of each row to its successor and divides the rest among the other 62 remote nodes. The exact direct optimum is 4160/8001. The planner achieves 20/21 using the generalized de Bruijn option. The synthetic examples exercise different code paths and show that full service is not universal.
 

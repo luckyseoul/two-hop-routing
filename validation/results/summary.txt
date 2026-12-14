@@ -1,0 +1,25 @@
+Family n count | median % direct, overlap, fixed mesh, planner, rounded | planner wins, losses vs rounded
+balanced 16 10 66.56 66.43 84.11 90.50 95.15 0 10
+balanced 32 10 67.67 67.06 83.97 91.50 95.58 0 10
+balanced 64 10 68.72 67.38 84.02 91.50 95.71 0 10
+fresh 16 5 69.21 66.81 81.46 92.00 95.66 0 5
+fresh 32 5 68.80 67.13 83.53 93.00 95.90 0 5
+fresh 64 5 70.06 67.56 83.51 91.00 95.85 0 5
+heavy 16 5 65.72 68.52 56.73 89.00 0.00 3 2
+heavy 32 5 64.25 68.98 56.09 91.00 89.97 3 2
+heavy 64 5 62.94 68.96 55.55 90.00 89.46 4 1
+tilted 16 10 69.79 67.33 86.52 92.00 95.93 0 10
+tilted 32 10 68.81 67.79 86.09 94.00 96.73 0 10
+tilted 64 10 70.63 67.89 85.95 93.50 96.74 0 10
+uniform 16 1 51.61 71.26 97.15 97.00 96.77 1 0
+uniform 32 1 50.79 73.09 98.51 98.00 98.42 0 1
+uniform 64 1 50.39 74.03 99.24 99.00 99.21 0 1
+mesh largest fixed-topology uncertainty in percentage points 0.36734158470413003
+unreachable 0
+rounded largest fixed-topology uncertainty in percentage points 0.0097326551912
+unreachable 51
+Abilene original mean relayed % fixed/planner 12.91 1.92 relative reduction in mean relay share % 85.14
+Abilene remote mean relayed % fixed/planner 12.47 1.51 relative reduction in mean relay share % 87.88
+GEANT original mean relayed % fixed/planner 30.20 2.04 relative reduction in mean relay share % 93.26
+GEANT remote mean relayed % fixed/planner 31.97 1.75 relative reduction in mean relay share % 94.54
+Three nodes 6253 ties 1458 mean % planner, optimum 87.63 92.67

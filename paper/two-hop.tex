@@ -123,7 +123,7 @@ Send as much as possible directly. Each unmet amount is at most $e$ and occurs a
 Each arc appears at most once as a first leg and once as a second leg. A first leg always starts in a tight row, so a collision fits. Transposing back reverses paths and preserves capacity. This gives the second bound.
 
 \minor{Two nodes}
-Set $t=d-1/2$. By symmetry write $x,y$ for the diagonal and off-diagonal entries of $tM$, respectively. Assign $k=\fl{d-y}$ loops per vertex and $d-k$ cross arcs in each direction. Cross traffic fits directly. Send excess loop traffic around the two-edge cycle. Each direction needs $y+2(x-k)_+\le d-k$, since $2x+y=2d-1-y\le d+k$. For $d\ge2$ this is sharp. Give each diagonal entry weight $1/(2d-1)$. Above this rate each cross demand exceeds $d-1$, forcing all slots to cross. Both self-demands then exceed $1/2$ and each must traverse both directions, exceeding capacity. \fin
+Set $t=d-1/2$. By symmetry write $x,y$ for the diagonal and off-diagonal entries of $tM$, respectively. Assign $k=\fl{d-y}$ loops per vertex and $d-k$ cross arcs in each direction. Cross traffic fits directly. Send excess loop traffic around the two-edge cycle. Each direction needs $y+2(x-k)_+\le d-k$, since $2x+y=2d-1-y\le d+k$. For $d\ge2$ this is sharp (see [1, Prop.~1] for $d=3$). Give each diagonal entry weight $1/(2d-1)$. Above this rate each cross demand exceeds $d-1$, forcing all slots to cross. Both self-demands then exceed $1/2$ and each must traverse both directions, exceeding capacity. \fin
 \hd{random}{A 70.225 percent guarantee for large fabrics}
 \begingroup\small
 Use the overlap rule of [1, \S3] with a reserve that allows more direct traffic when a cell rounds down. Set $d=2n-1$ and $w=\sqrt{2n\log(2n)}$. This reduces the need for relays on the affected lines. To use the saving, the overlap test compares each request against its own source and destination loads.
@@ -205,7 +205,7 @@ The $d$-regular bipartite multigraph of $G$ decomposes into $d$ perfect matching
 
 \hd{planner}{Planning and testing balanced traffic}
 \minor{A practical planner}
-The companion program accepts integer traffic $W$ normalized by the maximum line sum $T$. It checks multiple alternatives. All use at most two hops. For a direct-only plan, the exact maximum rate is the largest $\theta$ satisfying
+The companion program accepts integer traffic $W$ normalized by the maximum line sum $T$. It checks multiple alternatives. All use at most two hops. For a direct-only plan [1, Prop.~5], the exact maximum rate is the largest $\theta$ satisfying
 \[
  \max_{\rm lines}\sum_{\rm line}\cl{d\theta W_{ij}/T}\ \le d .
 \]
@@ -216,24 +216,25 @@ A further candidate uses a generalized de Bruijn digraph [5]. Let $k=\cl{\sqrt n
 \panel{\lead{Packing fractional remainders.}\enspace The planner also tries a full load. It first assigns whole slots, then rounds up the largest fractional demands with spare ports, deferring diagonal fractions. It sends leftover fractions through relays with spare capacity, prioritizing pairs with the fewest free endpoints. This heuristic can fail. The planner retains the best feasible alternative, including the proven construction and the optimal direct plan.}
 
 \minor{Balanced stress tests}
-For each size we generated ten matrices by adding $3n$ independently shuffled permutations with integer weights sampled uniformly from 1 through 100 to the all-ones matrix. Normalize by the common line sum. With $d=2n-1$, the table reports median percentages. Direct is the exact single-hop optimum. Tuned varies the reserve on the first construction's topology. The last two columns compare the entire planner under two search budgets.
+For each size we generated ten matrices by adding $3n$ independently shuffled permutations with integer weights sampled uniformly from 1 through 100 to the all-ones matrix. Normalize by the common line sum. With $d=2n-1$, the table reports median percentages. Direct is the exact single-hop optimum. Tuned varies the reserve on the first construction's topology. Fine is the default planner. Hybrid adds the optional optimization below.
 
 \begin{center}\small
 \begin{tabular}{@{}rrrrrr@{}}
 \toprule
-Nodes & Direct & Theorem 1 & Tuned & Coarse & Fine\\
+Nodes & Direct & Theorem 1 & Tuned & Fine & Hybrid\\
 \midrule
-16 & 66.56 & 63.09 & 71.98 & 87.50 & 90.50\\
-32 & 67.67 & 64.90 & 73.81 & 90.00 & 91.50\\
-64 & 68.72 & 65.79 & 74.93 & 90.00 & 91.50\\
+16 & 66.56 & 63.09 & 71.98 & 90.50 & 95.15\\
+32 & 67.67 & 64.90 & 73.81 & 91.50 & 95.58\\
+64 & 68.72 & 65.79 & 74.93 & 91.50 & 95.71\\
 \bottomrule
 \end{tabular}
 \end{center}
-The original search tried 100, 99, 98, 95, 90, 85, 80 and 75 percent through 32 nodes, then only 100, 95 and 90 at larger sizes. After inspecting those results we tried every whole percent from 100 down to 75 while improvement remained possible. This raised service in 26 of 30 samples. At 64 nodes on sample 8, packing failed at 90 and 91 percent but succeeded at 92. A failed attempt cannot certify infeasibility. The extra search costs time. These are exploratory results on synthetic inputs.
+Fine tests whole percentages from 100 down to 75 while improvement remains possible. A failed attempt cannot certify infeasibility. On 64-node sample 8, packing failed at 90 and 91 percent but succeeded at 92. We chose this search after inspecting the original samples.
 
-At full service balanced traffic consumes all $nd$ arc units even before any extra hop. Thus full service is possible exactly when $dM$ is integral. The historical traces below have spare capacity on many ports.
+\minor{Optional optimization}
+Adapt the maximum-cost flow of [1, Prop.~6] to round $dM$ with exact margins, favoring large fractional parts. On this topology maximize common service over direct and two-hop paths by linear programming or fit relay volumes by iterative scaling. Large partial inputs use a restricted path set. Keep a candidate only after integer verification and only if it improves service. The topology alone can leave requests unreachable. Compute budgets differ.
 
-\href{https://github.com/luckyseoul/two-hop-routing}{\textbf{Code and verification tools}} include the planner, an integer checker and the scripts in \texttt{benchmarks/} for reproducing the stress tests.
+\href{https://github.com/luckyseoul/two-hop-routing}{\textbf{Code and verification tools}} include the reproducer in \texttt{validation/hybrid.py}.
 
 \hd{replay}{What the traffic replays show}
 \lead{Protocol.} We replayed all 36 matrices in the YATES Abilene example [6] and twelve consecutive G\'EANT matrices [7] from 00:30 through 03:15 on 1 January 2005. We retained diagonal entries, rounded rates to the nearest bit per second, normalized each matrix by its largest line sum, and treated each snapshot as fixed and known in advance. Each was given its own reconfigurable switch cycle of $2n-1$ equal slots. We used Abilene to tune the treatment of diagonal fractions before testing G\'EANT.
@@ -251,8 +252,8 @@ G\'EANT & 23 & 45 & 66.00\% & \textbf{100\%} & 2.04\%\\
 \end{center}
 {\small\color{grayblue}Entries are means of per-snapshot fractions. Relayed share counts each two-hop request volume once and divides by total requested volume. All 48 plans reached the upper bound imposed by the busiest port.}
 
-\minor{Why a small relay share can matter}
-Direct-only traffic requires a whole slot on a pair even for a small positive remainder. Two-hop paths can fit those remainders into unused parts of existing slots. The packing heuristic alone achieved full load in these replays. The universal theorem supplies a fallback for other inputs. Each certificate was checked independently of the optimizer with integer arithmetic. A second pass simulated two batches through three cycles, checking every transmission, relay inventory and final delivery.
+\minor{Full service with fewer relays}
+Packing alone served every request. The fixed biased mesh [2], with one loop and two arcs per cross pair, also achieved full service using optimized routes. Its minimum mean relay shares were 12.91\% and 30.20\%, respectively. On each snapshot it attained the lower bound obtained by summing the positive parts of demand minus direct capacity. We checked integer loads and simulated two batches through three cycles.
 
 \minor{Limits of the comparison}
 These are historical backbone demands replayed on a hypothetical switch. The test does not establish gains on the original networks or on hardware. A rate of one means full service of the normalized requests, even when most ports are lightly loaded. The benchmark uses the optimal single-hop plan under the same equal-slot cap. Variable-length schedules or more slots can change the comparison.
@@ -261,7 +262,7 @@ Steady-state rates exclude guard time, link setup and serialization overhead. If
 
 \minor{References and reproducibility}
 {\small
-\refitem{1}{M. Bentert, C. Avin and S. Schmid, A separation between optimal demand-oblivious and demand-aware network throughput, \emph{PODC} (2026), 360--370. \doi{10.1145/3796701.3815941}. Numbering follows the \href{https://arxiv.org/pdf/2605.04699v1}{full version}, \S\S3, 6.}
+\refitem{1}{M. Bentert, C. Avin and S. Schmid, A separation between optimal demand-oblivious and demand-aware network throughput, \emph{PODC} (2026), 360--370. \doi{10.1145/3796701.3815941}. Numbering follows the \href{https://arxiv.org/pdf/2605.04699v1}{full version}, \S\S3, 5, 6.}
 \refitem{2}{I. Keslassy, C.-S. Chang, N. McKeown and D.-S. Lee, Optimal load-balancing, \emph{IEEE INFOCOM} (2005), 1712--1722. \doi{10.1109/INFCOM.2005.1498452}}
 \refitem{3}{D. E. Knuth, Two-way rounding, \emph{SIAM J. Discrete Math.} \textbf{8} (1995), 281--290. \doi{10.1137/S0895480194264757}}
 \refitem{4}{W. Hoeffding, Probability inequalities for sums of bounded random variables, \emph{JASA} \textbf{58} (1963), 13--30. \doi{10.1080/01621459.1963.10500830}}

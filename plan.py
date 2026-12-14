@@ -390,7 +390,7 @@ def realize(w,d,T,choice,base):
                 best_direct=str(base/d),method=method,parameter=str(param))
 
 
-def solve(w,d=None,polish=True,coarse=False):
+def solve(w,d=None,polish=True,coarse=False,optimize=False):
     if type(w)!=list or len(w)<2: raise ValueError("at least two nodes")
     n=len(w)
     if any(type(r)!=list or len(r)!=n or any(type(v)!=int or v<0 for v in r)
@@ -418,6 +418,26 @@ def solve(w,d=None,polish=True,coarse=False):
                 break
     plan=realize(w,d,T,best,base)
     plan["candidates"]={e[1]:str(e[0]/d) for e in choices}
+    if optimize:
+        if best[0]==d:
+            plan['optimization']='already full'
+            return plan
+        from pathlib import Path
+        import runpy
+        try:
+            candidate=runpy.run_path(str(Path(__file__).resolve().with_name('optimize.py')))['candidate']
+            alt=candidate(w,d,T)
+        except (ImportError,ArithmeticError,RuntimeError,ValueError,AssertionError) as exc:
+            plan['optimization']=f'fallback: {type(exc).__name__}: {exc}'
+            return plan
+        if alt is None:
+            plan['optimization']='unreachable pair'
+            return plan
+        plan['candidates']['rounded']=alt['rate']
+        if F(alt['rate'])>F(plan['rate']):
+            alt['candidates']=plan['candidates']
+            plan=alt
+        plan['optimization']=alt['parameter']
     return plan
 
 
@@ -428,8 +448,9 @@ if __name__=='__main__':
     ap.add_argument('--no-polish',action='store_true',help='skip extra reserve search')
     ap.add_argument('--summary',action='store_true',help='omit allocation and route arrays')
     ap.add_argument('--coarse',action='store_true',help='use the original shorter list of packing attempts')
+    ap.add_argument('--optimize',action='store_true',help='also try weighted rounding and two-hop optimization (NumPy/SciPy)')
     args=ap.parse_args()
-    with open(args.input,encoding="utf8") as f: plan=solve(json.load(f),args.degree,not args.no_polish,args.coarse)
+    with open(args.input,encoding="utf8") as f: plan=solve(json.load(f),args.degree,not args.no_polish,args.coarse,args.optimize)
     if args.summary:
-        plan={k:plan[k] for k in ['degree','method','rate','best_direct','candidates']}
+        plan={k:plan[k] for k in ['degree','method','rate','best_direct','candidates','optimization'] if k in plan}
     print(json.dumps(plan,separators=(',',':')))
