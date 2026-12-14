@@ -1,5 +1,10 @@
 # Changes
 
+## Version 1.1, 14 December 2026
+
+- Reference [8] now cites the companion paper by its Zenodo DOI, 10.5281/zenodo.25202426. The page header reads v1.1.
+- README gains a Cite section with both DOIs, and CITATION.cff is added.
+
 ## Revision of 14 December 2026
 
 The mathematics is unchanged. A full check of every theorem and number found no errors.

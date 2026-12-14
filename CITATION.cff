@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the paper."
+title: "Two-hop routing on reconfigurable switches"
+type: software
+authors:
+  - family-names: Perry
+    given-names: Nicholas
+    orcid: "https://orcid.org/0009-0006-4412-4445"
+    affiliation: Independent Researcher
+doi: "10.5281/zenodo.25202405"
+repository-code: "https://github.com/luckyseoul/two-hop-routing"
+version: "1.1"
+date-released: "2026-12-14"
+abstract: "Deterministic two-hop constructions for the demand-aware throughput model of Bentert, Avin and Schmid, with an offline planner, checker and 64-node certificate."
+references:
+  - type: article
+    title: "The complexity of demand-aware throughput"
+    authors:
+      - family-names: Perry
+        given-names: Nicholas
+    doi: "10.5281/zenodo.25202426"
+    year: 2026
+  - type: conference-paper
+    title: "A separation between optimal demand-oblivious and demand-aware network throughput"
+    authors:
+      - family-names: Bentert
+        given-names: Matthias
+      - family-names: Avin
+        given-names: Chen
+      - family-names: Schmid
+        given-names: Stefan
+    doi: "10.1145/3796701.3815941"
+    year: 2026

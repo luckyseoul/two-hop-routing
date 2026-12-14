@@ -13,7 +13,7 @@
 \hypersetup{pdftitle={Two-hop routing on reconfigurable switches},pdfauthor={Nicholas Perry}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\color{ink}\textbf{Network optimization}\quad Optical switching}
-\fancyhead[R]{\small\sffamily\color{grayblue}Research draft\quad 14 December 2026}
+\fancyhead[R]{\small\sffamily\color{grayblue}Research draft v1.1\quad 14 December 2026}
 \fancyfoot[L]{\small\sffamily\color{grayblue}Nicholas Perry}
 \fancyfoot[R]{\small\sffamily\color{ink}\thepage}
 \setlength{\parindent}{0pt}\setlength{\parskip}{4.7pt}
@@ -68,7 +68,7 @@ Fixed topology [2] & 60.00\% & 53.33\% & 51.61\% & 50.79\% & 50.39\% & 50.20\%\\
 \bottomrule
 \end{tabular}
 \end{center}
-At $d=2n-1$ the second bound exceeds $n/d$ by $(n-2)/d^2$ for $n\ge3$. The first tends to $2/3$ and exceeds $5/8$ for all $n\ge14$. At $n=64$, increasing the cycle to $d=132$ guarantees at least $2/3$. The bounds concern sustained service under fixed demand. A companion draft [8] studies the complexity of exact optimization. Page 6 uses its capacity bound to assess one schedule.
+At $d=2n-1$ the second bound exceeds $n/d$ by $(n-2)/d^2$ for $n\ge3$. The first tends to $2/3$ and exceeds $5/8$ for all $n\ge14$. At $n=64$, increasing the cycle to $d=132$ guarantees at least $2/3$. The bounds concern sustained service under fixed demand. A companion paper [8] studies the complexity of exact optimization. Page 6 uses its capacity bound to assess one schedule.
 
 \hd{reserve}{A uniform reserve and two-way rounding}
 \lead{Construction.} Let $b=d-n$, $s=2(n-2)/(d+n-4)$, $u=1-s$ and $a=s^2/(4u)$. Take $Y=bM$. Round every entry $y$ of $Y$ up or down to an integer $R_{ij}$, preserving all line sums. Require also that in each line, ordered by decreasing fractional part, every prefix of $Y-R$ has absolute sum less than one. We give the algorithm below.
@@ -276,7 +276,7 @@ Steady-state rates exclude guard time, link setup and serialization overhead. If
 \refitem{5}{D.-Z. Du, F. K. Hwang, Generalized de Bruijn digraphs, \emph{Networks} \textbf{18} (1988), 27--38. \doi{10.1002/net.3230180105}}
 \refitem{6}{Cornell Netlab, \href{https://github.com/cornell-netlab/yates/blob/926bd89e75d884253c41fbe99c9b5eaf7ad3065b/data/demands/actual/abilene.txt}{YATES Abilene traffic}, revision 926bd89.}
 \refitem{7}{S. Uhlig, B. Quoitin, J. Lepropre and S. Balon, Providing public intradomain traffic matrices to the research community, \emph{ACM CCR} \textbf{36} (2006), 83--86. \doi{10.1145/1111322.1111341}. \href{https://github.com/iamtcs/GSASN/tree/b831f7b67ad1a8b3bbb8462f4b25925bdddd1f41/geant/traffic-matrices}{GSASN mirror} b831f7b; hashes in \texttt{replay.py}.}
-\refitem{8}{N. Perry, \emph{The complexity of demand-aware throughput}, companion draft (2026), \S2. \href{https://github.com/luckyseoul/throughput-complexity}{Code and tests}.}
+\refitem{8}{N. Perry, \emph{The complexity of demand-aware throughput} (2026), \S2. \doi{10.5281/zenodo.25202426}. \href{https://github.com/luckyseoul/throughput-complexity}{Code}.}
 }
 \disclose
 \end{document}

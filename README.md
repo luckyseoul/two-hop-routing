@@ -1,6 +1,6 @@
 # Two-hop routing on reconfigurable switches
 
-[Read the paper](paper/two-hop.pdf) · [64-node certificate](#a-certificate-for-the-64-node-example) · [Replay results](replay.csv) · [Test results](test-results.txt)
+[Read the paper](paper/two-hop.pdf) · [Zenodo](https://doi.org/10.5281/zenodo.25202405) · [64-node certificate](#a-certificate-for-the-64-node-example) · [Replay results](replay.csv) · [Test results](test-results.txt)
 
 ![A sends 1 unit directly to B and 0.2 through relay R in the next cycle.](figures/relay.png)
 
@@ -125,3 +125,9 @@ The 13,898 verified candidate certificates come from 2,589 input and slot-budget
 The model assumes divisible traffic, a known stable matrix, lossless buffers, full-duplex endpoints, arbitrary permutations and equal usable slot durations. Reconfiguration overhead, prediction error, latency, packet quantization and reordering are outside the guarantee. The explicit uniform route output can grow cubically. Evaluate on your own demand matrix, check relay memory, and account for the slot duty cycle before considering a deployment. There is no hardware benchmark here.
 
 The included paper and proofs are research drafts, prepared with AI assistance. Independent review is pending. The predecessor is Bentert, Avin and Schmid, [PODC 2026](https://doi.org/10.1145/3796701.3815941), [full paper](https://arxiv.org/abs/2605.04699). The source builds with two runs of `pdflatex two-hop.tex` in the paper directory on TeX Live with Latin Modern and TikZ.
+
+## Cite
+
+*Two-hop routing on reconfigurable switches*. Nicholas Perry, 2026. Zenodo, [doi:10.5281/zenodo.25202405](https://doi.org/10.5281/zenodo.25202405). This DOI resolves to the latest version.
+
+The companion paper is *The complexity of demand-aware throughput*, Zenodo, [doi:10.5281/zenodo.25202426](https://doi.org/10.5281/zenodo.25202426).
