@@ -13,7 +13,7 @@
 \hypersetup{pdftitle={Two-hop routing on reconfigurable switches},pdfauthor={Nicholas Perry}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\color{ink}\textbf{Network optimization}\quad Optical switching}
-\fancyhead[R]{\small\sffamily\color{grayblue}Research draft\quad 13 December 2026}
+\fancyhead[R]{\small\sffamily\color{grayblue}Research draft\quad 14 December 2026}
 \fancyfoot[L]{\small\sffamily\color{grayblue}Nicholas Perry}
 \fancyfoot[R]{\small\sffamily\color{ink}\thepage}
 \setlength{\parindent}{0pt}\setlength{\parskip}{4.7pt}
@@ -40,7 +40,7 @@
 Nicholas Perry \quad \href{https://orcid.org/0009-0006-4412-4445}{\small ORCID 0009-0006-4412-4445}
 \hfill{\small Independent researcher, Council Bluffs, Iowa}
 \par\smallskip
-\lead{Abstract.} We give a deterministic construction for the demand-aware throughput problem of Bentert, Avin and Schmid. It improves on the best demand-oblivious worst-case guarantee at every order $n\ge2$ and tends to $2/3$. Independent rounding with an adaptive reserve raises the guarantee to $70.225\%$ for all sufficiently large orders. Every route has at most two hops. An implementation also tries to pack fractional demand into spare capacity and emits verifiable switching schedules.
+\lead{Abstract.} We give a deterministic construction for the demand-aware throughput problem of Bentert, Avin and Schmid. It improves on the best demand-oblivious worst-case guarantee at every order $n\ge2$ and tends to $2/3$. Independent rounding with an adaptive reserve raises the guarantee to $70.225\%$ for all sufficiently large orders. Every route has at most two hops. Our planner emits verifiable schedules. On one 64-node synthetic input it attains at least $96.65\%$ of the optimum even against unrestricted routing.
 
 \minor{The question}
 A switch can realize $d$ equal-duration permutations in a cycle. Given the traffic matrix before choosing those permutations, what common fraction of every request can we carry? In the model of [1], with $d=2n-1$, the best fixed topology guarantees $n/(2n-1)$ [2]. The demand-aware construction in [1, Thm.~5] guarantees $5/8-\varepsilon$ for sufficiently large $n$. Section 6 asks for an improved construction that also works at finite sizes.
@@ -68,7 +68,7 @@ Fixed topology [2] & 60.00\% & 53.33\% & 51.61\% & 50.79\% & 50.39\% & 50.20\%\\
 \bottomrule
 \end{tabular}
 \end{center}
-At $d=2n-1$ the second bound exceeds $n/d$ by $(n-2)/d^2$ for $n\ge3$. The first tends to $2/3$ and exceeds $5/8$ for all $n\ge14$. At $n=64$, increasing the cycle to $d=132$ guarantees at least $2/3$. The absolute optimum in the two-hop model, the optimum allowing longer paths and the complexity conjecture of [1] remain outside our results. The estimates concern sustained rates under fixed demand.
+At $d=2n-1$ the second bound exceeds $n/d$ by $(n-2)/d^2$ for $n\ge3$. The first tends to $2/3$ and exceeds $5/8$ for all $n\ge14$. At $n=64$, increasing the cycle to $d=132$ guarantees at least $2/3$. The bounds concern sustained service under fixed demand. A companion draft [8] studies the complexity of exact optimization. Page 6 uses its capacity bound to assess one schedule.
 
 \hd{reserve}{A uniform reserve and two-way rounding}
 \lead{Construction.} Let $b=d-n$, $s=2(n-2)/(d+n-4)$, $u=1-s$ and $a=s^2/(4u)$. Take $Y=bM$. Round every entry $y$ of $Y$ up or down to an integer $R_{ij}$, preserving all line sums. Require also that in each line, ordered by decreasing fractional part, every prefix of $Y-R$ has absolute sum less than one. We give the algorithm below.
@@ -198,25 +198,33 @@ With $b=n-2-4w$, $t=ab$, the displayed condition has slack $0.0000007(n-2)+0.236
 0.0000007n\ge 2.2135014+5w.
 \]
 
-This holds eventually since $w/n\to0$. This last sufficient condition is very conservative. The improvement is theoretical. The experiments use the deterministic planner. \fin
+This holds eventually since $w/n\to0$. This last sufficient condition is very conservative. The improvement is theoretical. Our experiments use the deterministic planner.\fin
 
 \minor{From an integer matrix to a switch cycle}
 The $d$-regular bipartite multigraph of $G$ decomposes into $d$ perfect matchings by repeated application of Hall's theorem. Subtract each matching with its minimum edge multiplicity, recording the count. Each subtraction removes a nonzero cell, so at most $n^2$ runs suffice. Expanding the runs takes time proportional to the explicit output. In steady state send the first legs for the current batch and the second legs for the preceding batch, along with the direct transmissions. Each arc can be filled in slot order since the certificate bounds its total assigned traffic. A relay receiving $V$ slot units per batch can use two banks of size $V$. The uniform construction gives $V=\sum_{ij}\sigma_{ij}/n\le ns/2$ before collapsing redundant loops.
 
-\hd{planner}{Planning and testing balanced traffic}
-\minor{A practical planner}
-The companion program accepts integer traffic $W$ normalized by the maximum line sum $T$. It checks multiple alternatives. All use at most two hops. For a direct-only plan [1, Prop.~5], the exact maximum rate is the largest $\theta$ satisfying
+\minor{A two-hop overlay for concentrated traffic}
+A further candidate uses a generalized de Bruijn digraph [5]. Let $k=\cl{\sqrt n}$. On vertices numbered from zero, add $i\to(ki+a)\bmod n$ for $0\le a<k$. Every vertex has $k$ inputs and outputs. For pair $i,j$ use the two base-$k$ digits of $(j-k^2i)\bmod n$ in order. At most $k$ destinations use an arc as a first leg from its tail, and at most $k$ sources can use it as a second leg to its head. This allows up to $1/(2k)$ per pair. Use the other $d-k$ slots for the excess, rounding each direct requirement up as on page 6.
+
+\hd{planner}{How close is the schedule to optimal?}
+\lead{Planner.} For integer traffic $W$ with maximum line sum $T$, the best direct rate [1, Prop.~5] is the largest $\theta$ with $\sum_{\rm line}\lceil d\theta W_{ij}/T\rceil\le d$ on every line. These cell counts are necessary and padding suffices. The checker tests the rate and the limit from above.
+
+\minor{A certificate for one 64-node input}
+In \texttt{shift64.json}, each node sends $63/64$ to its cyclic successor and $1/3968$ to each of the other 62 remote nodes. At $d=127$ and rate $20/21$, each successor needs $119+1/16$ slots. Give it 119 directly. The eight-slot overlay on page 5 carries up to $1/16$ per pair, covering every remainder.
+
+\lead{Upper bound.} For $t=d\theta$, let $p(t)$ maximize direct volume in one row over all allocations of 127 integer slots. Every other unit costs at least two hops. Summing over rows gives $2t-p(t)\le127$ even with unlimited hops [8, \S2]. The left side strictly increases since raising $t$ by $h$ adds at most $h$ to $p(t)$.
+
+At $t_*=127\cdot3968/4027$ the successor receives $123+741/4027$ units of demand. Its fractional part exceeds each other positive demand $127/4027$. Thus the best direct allocation uses 124 slots for the successor and three for distinct other nodes. This gives $p(t_*)=496443/4027=2t_*-127$.
+
+\panel{\lead{Certified performance on this input.}\enspace With $\theta_\infty$ the best unrestricted rate,
 \[
- \max_{\rm lines}\sum_{\rm line}\cl{d\theta W_{ij}/T}\ \le d .
+ \frac{20}{21}\le\theta_\infty\le\frac{3968}{4027},\qquad
+ \boxed{\frac{20/21}{\theta_\infty}\ge\frac{20135}{20832}>96.65\%.}
 \]
-Necessity follows per cell and sufficiency by padding. The checker verifies this inequality at the reported optimum and failure immediately above it. For the uniform construction, the planner also tries other reserve values on the same topology, checking the residual line sums.
-
-A further candidate uses a generalized de Bruijn digraph [5]. Let $k=\cl{\sqrt n}$. On vertices numbered from zero, add $i\to(ki+a)\bmod n$ for $0\le a<k$. Every vertex has $k$ inputs and outputs. For pair $i,j$ use the two base-$k$ digits of $(j-k^2i)\bmod n$ in order. At most $k$ destinations use an arc as a first leg from its tail, and at most $k$ sources can use it as a second leg to its head. This allows up to $1/(2k)$ per pair. Buy direct capacity for the excess with the other $d-k$ slots, using the same ceiling test.
-
-\panel{\lead{Packing fractional remainders.}\enspace The planner also tries a full load. It first assigns whole slots, then rounds up the largest fractional demands with spare ports, deferring diagonal fractions. It sends leftover fractions through relays with spare capacity, prioritizing pairs with the fewest free endpoints. This heuristic can fail. The planner retains the best feasible alternative, including the proven construction and the optimal direct plan.}
+The schedule serves about $95.24\%$ of demand. The upper bound is about $98.53\%$.}
 
 \minor{Balanced stress tests}
-For each size we generated ten matrices by adding $3n$ independently shuffled permutations with integer weights sampled uniformly from 1 through 100 to the all-ones matrix. Normalize by the common line sum. With $d=2n-1$, the table reports median percentages. Direct is the exact single-hop optimum. Tuned varies the reserve on the first construction's topology. Fine is the default planner. Hybrid adds the optional optimization below.
+For each size we added $3n$ independently shuffled permutations with uniform integer weights from 1 to 100 to the all-ones matrix. Entries below are median service percentages over ten matrices per size at $d=2n-1$. Tuned varies the reserve on the first topology. Fine is the default planner. Hybrid adds optimization.
 
 \begin{center}\small
 \begin{tabular}{@{}rrrrrr@{}}
@@ -229,12 +237,11 @@ Nodes & Direct & Theorem 1 & Tuned & Fine & Hybrid\\
 \bottomrule
 \end{tabular}
 \end{center}
-Fine tests whole percentages from 100 down to 75 while improvement remains possible. A failed attempt cannot certify infeasibility. On 64-node sample 8, packing failed at 90 and 91 percent but succeeded at 92. We chose this search after inspecting the original samples.
+\lead{Packing.} Fine tests whole percentages from 100 down to 75 while improvement is possible. It assigns whole slots, favors large fractions, defers diagonal fractions and relays leftovers with fewest options first. On 64-node sample 8 it failed at 90 and 91 but succeeded at 92. These samples informed the search.
 
-\minor{Optional optimization}
-Adapt the maximum-cost flow of [1, Prop.~6] to round $dM$ with exact margins, favoring large fractional parts. On this topology maximize common service over direct and two-hop paths by linear programming or fit relay volumes by iterative scaling. Large partial inputs use a restricted path set. Keep a candidate only after integer verification and only if it improves service. The topology alone can leave requests unreachable. Compute budgets differ.
+\lead{Hybrid.} Round $dM$ by maximum-cost flow [1, Prop.~6]. Route by linear programming or iterative scaling, restricting paths on large partial inputs. Keep only verified gains. Some pairs can be unreachable and compute budgets differ.
 
-\href{https://github.com/luckyseoul/two-hop-routing}{\textbf{Code and verification tools}} include the reproducer in \texttt{validation/hybrid.py}.
+\href{https://github.com/luckyseoul/two-hop-routing}{\textbf{Reproduce}}\quad \texttt{python3 -I certify64.py} for the certificate, \texttt{validation/hybrid.py} for the table.
 
 \hd{replay}{What the traffic replays show}
 \lead{Protocol.} We replayed all 36 matrices in the YATES Abilene example [6] and twelve consecutive G\'EANT matrices [7] from 00:30 through 03:15 on 1 January 2005. We retained diagonal entries, rounded rates to the nearest bit per second, normalized each matrix by its largest line sum, and treated each snapshot as fixed and known in advance. Each was given its own reconfigurable switch cycle of $2n-1$ equal slots. We used Abilene to tune the treatment of diagonal fractions before testing G\'EANT.
@@ -268,7 +275,8 @@ Steady-state rates exclude guard time, link setup and serialization overhead. If
 \refitem{4}{W. Hoeffding, Probability inequalities for sums of bounded random variables, \emph{JASA} \textbf{58} (1963), 13--30. \doi{10.1080/01621459.1963.10500830}}
 \refitem{5}{D.-Z. Du, F. K. Hwang, Generalized de Bruijn digraphs, \emph{Networks} \textbf{18} (1988), 27--38. \doi{10.1002/net.3230180105}}
 \refitem{6}{Cornell Netlab, \href{https://github.com/cornell-netlab/yates/blob/926bd89e75d884253c41fbe99c9b5eaf7ad3065b/data/demands/actual/abilene.txt}{YATES Abilene traffic}, revision 926bd89.}
-\refitem{7}{S. Uhlig, \href{https://github.com/iamtcs/GSASN/tree/b831f7b67ad1a8b3bbb8462f4b25925bdddd1f41/geant/traffic-matrices}{G\'EANT intradomain traffic matrices}, GSASN mirror, revision b831f7b. Input hashes and the exact replay protocol are in \texttt{replay.py}.}
+\refitem{7}{S. Uhlig, \href{https://github.com/iamtcs/GSASN/tree/b831f7b67ad1a8b3bbb8462f4b25925bdddd1f41/geant/traffic-matrices}{G\'EANT intradomain traffic matrices}, GSASN mirror, revision b831f7b. Input hashes and protocol in \texttt{replay.py}.}
+\refitem{8}{N. Perry, \emph{The complexity of demand-aware throughput}, companion research draft (2026), \S2. \href{https://github.com/luckyseoul/throughput-complexity}{Code and verification tests}.}
 }
 \disclose
 \end{document}

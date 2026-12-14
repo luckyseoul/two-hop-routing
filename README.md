@@ -1,6 +1,6 @@
 # Two-hop routing on reconfigurable switches
 
-[Read the paper](paper/two-hop.pdf) · [Replay results](replay.csv) · [Test results](test-results.txt)
+[Read the paper](paper/two-hop.pdf) · [64-node certificate](#a-certificate-for-the-64-node-example) · [Replay results](replay.csv) · [Test results](test-results.txt)
 
 ![A sends 1 unit directly to B and 0.2 through relay R in the next cycle.](figures/relay.png)
 
@@ -25,6 +25,27 @@ To change the slot budget, use e.g. `python3 -I plan.py examples/shift64.json --
 An input is a square JSON array of nonnegative integers. Entry i,j is the traffic volume from node i to node j in common units. Use at least two nodes and positive total traffic. Diagonal requests consume switch capacity. Set those entries to zero if local traffic stays local. For n nodes, choose a degree d greater than n. The default is 2n−1 equal-duration slots per cycle. Each endpoint can send on one connection and receive on one connection in a slot.
 
 Let T be the busiest input or output volume. For a rate r, each pair carries r·d·input[i][j]/T slot units per cycle. A rate of one fully serves this normalized matrix. Other ports may be idle. The planner compares an exact direct-only optimum with the constructive two-hop guarantees in the paper, a generalized de Bruijn option, and a greedy attempt to use spare fractions of slots. A direct plan wins ties. The optimizer does not promise the best possible two-hop rate. The asymptotic 70.225% probabilistic argument is a theorem in the draft and is not the finite planner.
+
+## A certificate for the 64-node example
+
+The default planner serves **95.24% of demand** on [shift64.json](examples/shift64.json). Even a network with unlimited hops can serve at most 3968/4027, about 98.53%. The schedule therefore reaches **at least 96.65% of the optimum** on this input.
+
+~~~sh
+python3 -I certify64.py
+~~~
+
+The script runs the planner, verifies the integer allocation, simulates two batches and checks the bound using exact fractions. No optional solver is needed.
+
+| Measure | Exact value |
+| --- | ---: |
+| Best direct-only rate | 4160/8001 |
+| Two-hop rate | 20/21 |
+| Upper bound with any hop count | 3968/4027 |
+| Certified fraction of optimum | 20135/20832 |
+
+This synthetic matrix sends 63/64 of each row to its cyclic successor and divides the rest among the 62 other remote nodes. At the upper bound, the best direct allocation uses 124 slots per row for the successor and three for other requests. Counting at least two transmissions for the remainder exhausts all 8,128 available transmissions. The [derivation on page 6](paper/two-hop.pdf#page=6) explains why every larger rate is infeasible.
+
+This is a certificate for one traffic matrix. The [companion calculator](https://github.com/luckyseoul/throughput-complexity) accepts other balanced integer matrices and computes an upper bound without running a planner.
 
 ## Optional two-hop optimizer
 
@@ -95,7 +116,7 @@ The download flag fetches the specific original YATES and GÉANT files from GitH
 
 The [fixed biased mesh](https://doi.org/10.1109/INFCOM.2005.1498452) also served all 48 snapshots with optimized two-hop routes. Its minimum mean relayed shares were **12.91% on Abilene and 30.20% on GÉANT**, compared with 1.92% and 2.04% for the planner. The optional mode keeps those full-service plans. These comparisons measure relayed volume under the model. Hardware latency, energy savings and reconfiguration costs remain unmeasured.
 
-The packing rule was adjusted on Abilene to defer diagonal tails so they cannot strand capacity on self-loops. It was unchanged for GÉANT. The 64-node synthetic ring example assigns 63/64 of each row to its successor and divides the rest among the other 62 remote nodes. The exact direct optimum is 4160/8001. The planner achieves 20/21 using the generalized de Bruijn option. The synthetic examples exercise different code paths and show that full service is not universal.
+The packing rule was adjusted on Abilene to defer diagonal tails so they cannot strand capacity on self-loops. It was unchanged for GÉANT.
 
 ## Evidence and limitations
 
