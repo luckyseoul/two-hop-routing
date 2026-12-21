@@ -1,0 +1,13 @@
+n=4  integer (active,changes) frontier [(6,3),(7,2)]
+n=6  affine (active,changes) [(21, 2), (18, 3), (16, 4), (15, 5)] at delay 5/2 winner (18,3)
+Explicit affine calendars checked: 56
+Full circulant calendars checked: 305
+All weights in {1,3}, n=4..9, five delays: passed
+shift64  eight-state durations [3921, 14, 16, 16, 16, 16, 16, 16]
+shift64  delay,states,period,lower_bound,relative_gap
+0,63,3968,3968,0.00000%
+1,12,4031,4031,0.00000%
+2,12,4043,4039,0.09903%
+3,8,4055,4047,0.19768%
+10,8,4111,4103,0.19498%
+100,8,4831,4823,0.16587%

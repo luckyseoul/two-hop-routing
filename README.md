@@ -131,3 +131,7 @@ The included paper and proofs are research drafts, prepared with AI assistance. 
 *Two-hop routing on reconfigurable switches*. Nicholas Perry, 2026. Zenodo, [doi:10.5281/zenodo.25202405](https://doi.org/10.5281/zenodo.25202405). This DOI resolves to the latest version.
 
 The companion paper is *The complexity of demand-aware throughput*, Zenodo, [doi:10.5281/zenodo.25202426](https://doi.org/10.5281/zenodo.25202426).
+
+## Variable-duration switch calendars
+
+[Reconfiguration costs](research/reconfiguration/) treats global switch pauses, variable state durations and cross-cycle relay buffers. It includes exact intermediate optima, a factor-two guarantee for positive circulant demand and a uniform gap below 0.198% on shift64. The original equal-slot model remains separate.
